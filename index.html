@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cantine Universitaire - Système de Gestion</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body data-theme="light">
+    <!-- Social Media Icons -->
+    <div class="social-icons">
+        <a href="#" class="social-icon facebook"><i class="fab fa-facebook-f"></i></a>
+        <a href="#" class="social-icon whatsapp"><i class="fab fa-whatsapp"></i></a>
+        <a href="#" class="social-icon instagram"><i class="fab fa-instagram"></i></a>
+    </div>
+
+    <!-- Landing Page -->
+    <div id="landingPage" class="page active">
+        <!-- Navigation Header -->
+        <nav class="landing-nav">
+            <div class="nav-container">
+                <div class="nav-left">
+                    <div class="logo">
+                        <div class="logo-icon">
+                            <div class="logo-dot"></div>
+                            <span>CU</span>
+                        </div>
+                        <span class="logo-text">Cantine Universitaire</span>
+                    </div>
+                </div>
+                <div class="nav-right">
+                    <button class="nav-btn" onclick="showLoginModal()">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Se connecter
+                    </button>
+                    <button class="nav-btn nav-btn-primary" onclick="showRegisterModal()">
+                        <i class="fas fa-user-plus"></i>
+                        S'inscrire
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="hero-container">
+                <div class="hero-content">
+                    <h1 class="hero-title">
+                        Bienvenue à la <span class="highlight">Cantine Universitaire</span>
+                    </h1>
+                    <p class="hero-subtitle">
+                        Découvrez une expérience culinaire exceptionnelle avec nos plats africains authentiques. 
+                        Commandez facilement, réservez votre table et savourez la tradition.
+                    </p>
+                    <div class="hero-buttons">
+                        <button class="btn-hero btn-primary" onclick="showRegisterModal()">
+                            <i class="fas fa-utensils"></i>
+                            Commencer maintenant
+                        </button>
+                        <button class="btn-hero btn-secondary" onclick="scrollToMenu()">
+                            <i class="fas fa-eye"></i>
+                            Voir le menu
+                        </button>
+                    </div>
+                </div>
+                <div class="hero-image">
+                    <img src="https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Plats africains">
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="features-section" id="features">
+            <div class="container">
+                <h2 class="section-title">Pourquoi choisir notre cantine ?</h2>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-utensils"></i>
+                        </div>
+                        <h3>Cuisine Authentique</h3>
+                        <p>Découvrez les saveurs authentiques du Cameroun et de l'Afrique avec nos plats traditionnels préparés avec amour.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <h3>Commande Facile</h3>
+                        <p>Commandez en ligne facilement, gérez votre panier et suivez vos commandes en temps réel.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <h3>Service Rapide</h3>
+                        <p>Réservez votre créneau et récupérez votre commande rapidement sans attendre.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                        <h3>Ingrédients Frais</h3>
+                        <p>Nous utilisons uniquement des ingrédients frais et locaux pour garantir la qualité de nos plats.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sample Menu Section -->
+        <section class="sample-menu-section" id="menu">
+            <div class="container">
+                <h2 class="section-title">Nos Spécialités</h2>
+                <div class="sample-menu-grid">
+                    <div class="menu-preview-card">
+                        <img src="https://images.pexels.com/photos/1640772/pexels-photo-1640772.jpeg?auto=compress&cs=tinysrgb&w=400" alt="Ndolé">
+                        <div class="menu-preview-content">
+                            <h3>Ndolé</h3>
+                            <p>Plat traditionnel camerounais aux arachides et épinards</p>
+                            <span class="price">1,300 FCFA</span>
+                        </div>
+                    </div>
+                    <div class="menu-preview-card">
+                        <img src="https://images.pexels.com/photos/958545/pexels-photo-958545.jpeg?auto=compress&cs=tinysrgb&w=400" alt="Thieboudienne">
+                        <div class="menu-preview-content">
+                            <h3>Thieboudienne</h3>
+                            <p>Riz au poisson sénégalais avec légumes frais</p>
+                            <span class="price">1,000 FCFA</span>
+                        </div>
+                    </div>
+                    <div class="menu-preview-card">
+                        <img src="https://images.pexels.com/photos/2338407/pexels-photo-2338407.jpeg?auto=compress&cs=tinysrgb&w=400" alt="Poulet Braisé">
+                        <div class="menu-preview-content">
+                            <h3>Poulet Braisé</h3>
+                            <p>Poulet braisé avec sauce tomate et épices africaines</p>
+                            <span class="price">1,200 FCFA</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="landing-footer">
+            <div class="container">
+                <div class="footer-content">
+                    <div class="footer-section">
+                        <div class="logo">
+                            <div class="logo-icon">
+                                <div class="logo-dot"></div>
+                                <span>CU</span>
+                            </div>
+                            <span class="logo-text">Cantine Universitaire</span>
+                        </div>
+                        <p>Votre destination pour une cuisine africaine authentique et délicieuse.</p>
+                    </div>
+                    <div class="footer-section">
+                        <h4>Liens rapides</h4>
+                        <ul>
+                            <li><a href="#" onclick="showRegisterModal()">S'inscrire</a></li>
+                            <li><a href="#" onclick="showLoginModal()">Se connecter</a></li>
+                            <li><a href="#menu">Menu</a></li>
+                            <li><a href="#features">Services</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-section">
+                        <h4>Contact</h4>
+                        <ul>
+                            <li><i class="fas fa-phone"></i> +237 650 85 08 54</li>
+                            <li><i class="fas fa-envelope"></i> contact@cantine-uni.com</li>
+                            <li><i class="fas fa-map-marker-alt"></i> Campus Universitaire</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="footer-bottom">
+                    <marquee behavior="alternate" direction="left">
+                        <p>Created by SHIMINY BLAISE G O</p>
+                    </marquee>
+                    <p>&copy; 2025 Cantine Universitaire. Tous droits réservés.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Se connecter</h3>
+                <button class="close-btn" onclick="closeLoginModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="loginForm" class="auth-form">
+                <div class="form-group">
+                    <label>Email/Nom d'utilisateur</label>
+                    <div class="input-group">
+                        <span class="input-icon"><i class="fas fa-envelope"></i></span>
+                        <input type="text" id="loginEmail" placeholder="akpoakisch1@gmail.com" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="form-header">
+                        <label>Mot de passe</label>
+                        <a href="#" class="forgot-password" onclick="showForgotPassword()">Mot de passe oublié ?</a>
+                    </div>
+                    <div class="input-group">
+                        <span class="input-icon"><i class="fas fa-lock"></i></span>
+                        <input type="password" id="loginPassword" placeholder="••••••••" required>
+                        <button type="button" class="toggle-password" onclick="togglePassword('loginPassword')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Se connecter</button>
+            </form>
+            <div class="auth-footer">
+                <p>Pas encore de compte ? <a href="#" onclick="closeLoginModal(); showRegisterModal();">Créer un compte</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Créer un compte</h3>
+                <button class="close-btn" onclick="closeRegisterModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="registerForm" class="auth-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Prénom</label>
+                        <div class="input-group">
+                            <span class="input-icon"><i class="fas fa-user"></i></span>
+                            <input type="text" id="firstName" placeholder="Akisch" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Nom</label>
+                        <div class="input-group">
+                            <span class="input-icon"><i class="fas fa-user"></i></span>
+                            <input type="text" id="lastName" placeholder="Akpo" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <div class="input-group">
+                        <span class="input-icon"><i class="fas fa-envelope"></i></span>
+                        <input type="email" id="registerEmail" placeholder="akpoakisch1@gmail.com" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Mot de passe</label>
+                    <div class="input-group">
+                        <span class="input-icon"><i class="fas fa-lock"></i></span>
+                        <input type="password" id="registerPassword" placeholder="••••••••" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Statut</label>
+                    <select id="userStatus" class="form-control" required>
+                        <option value="">Sélectionnez votre statut</option>
+                        <option value="Étudiant">Étudiant</option>
+                        <option value="Professeur">Professeur</option>
+                        <option value="Personnel">Personnel</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary">
+                    S'inscrire
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+            <div class="auth-footer">
+                <p>Déjà inscrit ? <a href="#" onclick="closeRegisterModal(); showLoginModal();">Connectez-vous ici</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div id="forgotPasswordModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Mot de passe oublié</h3>
+                <button class="close-btn" onclick="closeForgotPassword()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="forgotPasswordForm">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="forgotEmail" placeholder="Votre email" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeForgotPassword()">Annuler</button>
+                    <button type="submit" class="btn-primary">Envoyer nouveau mot de passe</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="paymentModal" class="modal">
+        <div class="modal-content payment-modal">
+            <div class="modal-header">
+                <h3>Choisir un mode de paiement</h3>
+                <button class="close-btn" onclick="closePaymentModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="payment-methods">
+                <div class="payment-category">
+                    <h4>Mobile Money</h4>
+                    <div class="payment-options">
+                        <button class="payment-option" onclick="showMobileMoneyModal('mtn')">
+                            <i class="fas fa-mobile-alt"></i>
+                            <span>MTN Mobile Money</span>
+                        </button>
+                        <button class="payment-option" onclick="showMobileMoneyModal('orange')">
+                            <i class="fas fa-mobile-alt"></i>
+                            <span>Orange Money</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="payment-category">
+                    <h4>Banque</h4>
+                    <div class="payment-options">
+                        <button class="payment-option" onclick="showBankModal('uba')">
+                            <i class="fas fa-university"></i>
+                            <span>UBA</span>
+                        </button>
+                        <button class="payment-option" onclick="showBankModal('afriland')">
+                            <i class="fas fa-university"></i>
+                            <span>Afriland First Bank</span>
+                        </button>
+                        <button class="payment-option" onclick="showBankModal('ecobank')">
+                            <i class="fas fa-university"></i>
+                            <span>Eco Bank</span>
+                        </button>
+                        <button class="payment-option" onclick="showBankModal('nfc')">
+                            <i class="fas fa-university"></i>
+                            <span>NFC Bank</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="payment-category">
+                    <h4>Digital</h4>
+                    <div class="payment-options">
+                        <button class="payment-option" onclick="processPayment('paypal')">
+                            <i class="fab fa-paypal"></i>
+                            <span>PayPal</span>
+                        </button>
+                        <button class="payment-option" onclick="processPayment('crypto')">
+                            <i class="fab fa-bitcoin"></i>
+                            <span>Crypto</span>
+                        </button>
+                        <button class="payment-option" onclick="processPayment('wallet')">
+                            <i class="fas fa-wallet"></i>
+                            <span>E-Wallet</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Money Modal -->
+    <div id="mobileMoneyModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="mobileMoneyTitle">Mobile Money</h3>
+                <button class="close-btn" onclick="closeMobileMoneyModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="mobileMoneyForm">
+                <div class="form-group">
+                    <label>Numéro de téléphone</label>
+                    <input type="tel" id="mobileNumber" placeholder="+237 6XX XX XX XX" required>
+                </div>
+                <div class="form-group">
+                    <label>Montant</label>
+                    <input type="text" id="mobileAmount" readonly>
+                </div>
+                <button type="submit" class="btn-primary">Procéder au paiement</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bank Transfer Modal -->
+    <div id="bankModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="bankTitle">Virement Bancaire</h3>
+                <button class="close-btn" onclick="closeBankModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="bankForm">
+                <div class="form-group">
+                    <label>Nom du titulaire</label>
+                    <input type="text" id="accountName" required>
+                </div>
+                <div class="form-group">
+                    <label>Numéro de compte</label>
+                    <input type="text" id="accountNumber" required>
+                </div>
+                <div class="form-group">
+                    <label>Montant</label>
+                    <input type="text" id="bankAmount" readonly>
+                </div>
+                <button type="submit" class="btn-primary">Confirmer le virement</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Reservation Modal -->
+    <div id="reservationModal" class="modal">
+        <div class="modal-content reservation-modal">
+            <div class="modal-header">
+                <h3>Réservation de plat</h3>
+                <button class="close-btn" onclick="closeReservationModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="reservationForm" class="reservation-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nom d'utilisateur</label>
+                        <input type="text" id="reservationName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="reservationEmail" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="reservationDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Heure</label>
+                        <input type="time" id="reservationTime" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Message (optionnel)</label>
+                    <textarea id="reservationMessage" placeholder="Message ou instructions spéciales..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Capture d'écran de paiement</label>
+                    <input type="file" id="paymentScreenshot" accept="image/*" required>
+                    <small>Téléchargez la capture d'écran de votre paiement</small>
+                </div>
+                <div class="reservation-summary">
+                    <h4>Résumé de la réservation</h4>
+                    <p id="reservationDishName">Plat: -</p>
+                    <p id="reservationPrice">Prix: -</p>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeReservationModal()">Annuler</button>
+                    <button type="submit" class="btn-primary">Confirmer la réservation</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- User Dashboard -->
+    <div id="userDashboard" class="page dashboard">
+        <!-- Theme Toggle -->
+        <div class="theme-toggle-container">
+            <label class="theme-switch">
+                <input type="checkbox" id="userThemeToggle" onchange="toggleTheme()">
+                <span>🌙</span>
+            </label>
+        </div>
+
+        <!-- Mobile Menu Toggle -->
+        <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="header-left">
+                    <div class="logo">
+                        <div class="logo-icon">
+                            <div class="logo-dot"></div>
+                            <span>CU</span>
+                        </div>
+                    </div>
+                    <div class="header-text">
+                        <h1>Cantine Universitaire</h1>
+                        <p>Plateforme de gestion des repas</p>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <nav class="nav-pills">
+                        <a href="#" class="nav-link active" onclick="setActiveNav(this); showUserContent('menuContent')">
+                            <i class="fas fa-utensils"></i>
+                            Menu
+                        </a>
+                        <a href="#" class="nav-link" onclick="setActiveNav(this); showUserContent('cartContent')">
+                            <i class="fas fa-shopping-cart"></i>
+                            Panier <span id="cartCount" class="cart-count">0</span>
+                        </a>
+                        <a href="#" class="nav-link" onclick="setActiveNav(this); showUserContent('reservationContent')">
+                            <i class="fas fa-calendar"></i>
+                            Réservation
+                        </a>
+                        <a href="#" class="nav-link" onclick="setActiveNav(this); showUserContent('historiqueContent')">
+                            <i class="fas fa-clock"></i>
+                            Historique
+                        </a>
+                    </nav>
+                    <div class="user-section">
+                        <div class="notification-bell" onclick="showUserContent('notificationsContent')">
+                            <i class="fas fa-bell"></i>
+                            <span class="notification-badge" id="userNotificationCount">2</span>
+                        </div>
+                        <div class="user-info">
+                            <div class="user-details">
+                                <span class="user-name" id="userName">Utilisateur</span>
+                                <span class="user-status" id="userStatusDisplay">Étudiant</span>
+                            </div>
+                            <div class="user-avatar" id="userAvatar">U</div>
+                            <button class="logout-btn" onclick="logout()" title="Déconnexion">
+                                <i class="fas fa-sign-out-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Time Display -->
+        <div class="time-display-below-nav" id="userTimeDisplay"></div>
+
+        <div class="dashboard-layout">
+            <!-- Sidebar -->
+            <aside class="sidebar" id="userSidebar">
+                <div class="sidebar-content">
+                    <h2>Menu</h2>
+                    <nav class="sidebar-nav">
+                        <a href="#" class="sidebar-link active" onclick="setSidebarActive(this); showUserContent('menuContent')">
+                            <i class="fas fa-utensils"></i>
+                            Menu
+                        </a>
+                        <a href="#" class="sidebar-link" onclick="setSidebarActive(this); showUserContent('cartContent')">
+                            <i class="fas fa-shopping-cart"></i>
+                            Panier
+                        </a>
+                        <a href="#" class="sidebar-link" onclick="setSidebarActive(this); showUserContent('reservationContent')">
+                            <i class="fas fa-calendar"></i>
+                            Réservation
+                        </a>
+                        <a href="#" class="sidebar-link" onclick="setSidebarActive(this); showUserContent('historiqueContent')">
+                            <i class="fas fa-clock"></i>
+                            Historique
+                        </a>
+                        <a href="#" class="sidebar-link" onclick="setSidebarActive(this); showUserContent('notificationsContent')">
+                            <i class="fas fa-bell"></i>
+                            Notifications
+                        </a>
+                        <a href="#" class="sidebar-link" onclick="setSidebarActive(this); showUserContent('profilContent')">
+                            <i class="fas fa-user"></i>
+                            Profil
+                        </a>
+                    </nav>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- Menu Content -->
+                <div id="menuContent" class="content active">
+                    <div class="menu-header">
+                        <div class="day-selector">
+                            <button class="day-btn active" onclick="selectDay(this, 'lundi')">Lundi</button>
+                            <button class="day-btn" onclick="selectDay(this, 'mardi')">Mardi</button>
+                            <button class="day-btn" onclick="selectDay(this, 'mercredi')">Mercredi</button>
+                            <button class="day-btn" onclick="selectDay(this, 'jeudi')">Jeudi</button>
+                            <button class="day-btn" onclick="selectDay(this, 'vendredi')">Vendredi</button>
+                            <button class="day-btn" onclick="selectDay(this, 'samedi')">Samedi</button>
+                        </div>
+                    </div>
+
+                    <div class="menu-sections">
+                        <div class="menu-section">
+                            <div class="section-header">
+                                <div class="section-indicator"></div>
+                                <h3>Midi</h3>
+                            </div>
+                            <div class="food-grid" id="midiMenu">
+                                <!-- Menu items will be populated by JavaScript -->
+                            </div>
+                        </div>
+
+                        <div class="menu-section">
+                            <div class="section-header">
+                                <div class="section-indicator"></div>
+                                <h3>Soir</h3>
+                            </div>
+                            <div class="food-grid" id="soirMenu">
+                                <!-- Menu items will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cart Content -->
+                <div id="cartContent" class="content">
+                    <h2>Mon Panier</h2>
+                    <div id="cartItems" class="cart-items">
+                        <!-- Cart items will be populated by JavaScript -->
+                    </div>
+                    <div class="cart-summary">
+                        <div class="cart-total">
+                            <h3>Total: <span id="cartTotal">0 FCFA</span></h3>
+                        </div>
+                        <button class="btn-primary" onclick="proceedToCheckout()" id="checkoutBtn" disabled>
+                            Procéder au paiement
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Other content sections remain the same -->
+                <div id="reservationContent" class="content">
+                    <h2>Mes Réservations</h2>
+                    <div class="reservations-list" id="userReservationsList">
+                        <!-- Reservations will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <div id="historiqueContent" class="content">
+                    <h2>Historique des commandes</h2>
+                    <div class="history-list" id="userHistoryList">
+                        <!-- History items will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <div id="notificationsContent" class="content">
+                    <h2>Notifications</h2>
+                    <div class="notifications-list" id="userNotificationsList">
+                        <!-- Notifications will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <div id="profilContent" class="content">
+                    <h2>Mon Profil</h2>
+                    <div class="profile-card">
+                        <div class="profile-avatar-large" id="profileAvatarLarge">U</div>
+                        <div class="profile-info">
+                            <h3 id="profileName">Utilisateur</h3>
+                            <p id="profileEmail">utilisateur@email.com</p>
+                            <span class="profile-status" id="profileStatus">Étudiant</span>
+                        </div>
+                        <div class="profile-stats">
+                            <div class="stat">
+                                <span class="stat-number" id="totalOrders">0</span>
+                                <span class="stat-label">Commandes</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-number" id="totalSpent">0</span>
+                                <span class="stat-label">FCFA dépensés</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminDashboard" class="page dashboard admin-dashboard" style="display: none;">
+        <!-- Theme Toggle -->
+        <div class="theme-toggle-container">
+            <label class="theme-toggle">
+                <input type="checkbox" id="adminThemeToggle" onchange="toggleTheme()">
+                <span class="theme-slider">
+                    <i class="fas fa-sun"></i>
+                    <i class="fas fa-moon"></i>
+                </span>
+            </label>
+        </div>
+
+        <!-- Mobile Menu Toggle -->
+        <button class="mobile-menu-toggle admin-mobile-toggle" onclick="toggleAdminMobileMenu()">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <!-- Header -->
+        <header class="header admin-header">
+            <div class="header-content">
+                <div class="header-left">
+                    <div class="logo admin-logo">
+                        <div class="logo-icon">
+                            <div class="logo-dot"></div>
+                            <span>CU</span>
+                        </div>
+                    </div>
+                    <div class="header-text">
+                        <h1>Administration</h1>
+                        <p>Tableau de bord administrateur</p>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="dashboard-switcher" id="dashboardSwitcher" style="display: none;">
+                        <button class="dashboard-switch-btn active" onclick="switchDashboard('admin')">
+                            <i class="fas fa-user-shield"></i>
+                            Admin
+                        </button>
+                        <button class="dashboard-switch-btn" onclick="switchDashboard('agent')">
+                            <i class="fas fa-user-tie"></i>
+                            Agent
+                        </button>
+                        <button class="dashboard-switch-btn" onclick="switchDashboard('user')">
+                            <i class="fas fa-user"></i>
+                            Utilisateur
+                        </button>
+                    </div>
+                    <div class="user-section">
+                        <div class="user-info">
+                            <div class="user-details">
+                                <span class="user-name">Administrateur</span>
+                                <span class="user-status">Admin</span>
+                            </div>
+                            <div class="user-avatar admin-avatar">AD</div>
+                            <button class="logout-btn admin-logout" onclick="logout()" title="Déconnexion">
+                                <i class="fas fa-sign-out-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Time Display -->
+        <div class="time-display-below-nav admin-time" id="adminTimeDisplay"></div>
+
+        <div class="dashboard-layout">
+            <!-- Admin Sidebar -->
+            <aside class="sidebar admin-sidebar" id="adminSidebar">
+                <div class="sidebar-content">
+                    <h2>Administration</h2>
+                    <nav class="sidebar-nav">
+                        <a href="#" class="sidebar-link active" onclick="setAdminSidebarActive(this); showAdminContent('adminHomeContent')">
+                            <i class="fas fa-home"></i>
+                            Accueil
+                        </a>
+                        <a href="#" class="sidebar-link" onclick="setAdminSidebarActive(this); showAdminContent('adminUsersContent')">
+                            <i class="fas fa-users"></i>
+                            Utilisateurs
+                        </a>
+                        <a href="#" class="sidebar-link" onclick="setAdminSidebarActive(this); showAdminContent('adminAgentsContent')">
+                            <i class="fas fa-user-tie"></i>
+                            Agents
+                        </a>
+                        <a href="#" class="sidebar-link" onclick="setAdminSidebarActive(this); showAdminContent('adminOrdersContent')">
+                            <i class="fas fa-shopping-bag"></i>
+                            Commandes
+                        </a>
+                        <a href="#" class="sidebar-link" onclick="setAdminSidebarActive(this); showAdminContent('adminMenuManagementContent')">
+                            <i class="fas fa-utensils"></i>
+                            Gestion Menu
+                        </a>
+                        <a href="#" class="sidebar-link" onclick="setAdminSidebarActive(this); showAdminContent('adminActivitiesContent')">
+                            <i class="fas fa-chart-line"></i>
+                            Activités
+                        </a>
+                        <a href="#" class="sidebar-link" onclick="setAdminSidebarActive(this); showAdminContent('adminReviewsContent')">
+                            <i class="fas fa-star"></i>
+                            Avis
+                        </a>
+                        <a href="#" class="sidebar-link" onclick="setAdminSidebarActive(this); showAdminContent('adminMessagesContent')">
+                            <i class="fas fa-envelope"></i>
+                            Messages
+                        </a>
+                        <a href="#" class="sidebar-link" onclick="setAdminSidebarActive(this); showAdminContent('adminSettingsContent')">
+                            <i class="fas fa-cog"></i>
+                            Paramètres
+                        </a>
+                    </nav>
+                </div>
+            </aside>
+
+            <!-- Admin Main Content -->
+            <main class="main-content admin-main">
+                <!-- Admin Home Content -->
+                <div id="adminHomeContent" class="content active">
+                    <div class="admin-home">
+                        <div class="admin-header">
+                            <h1>Tableau de bord administrateur</h1>
+                            <div class="admin-actions">
+                                <button class="btn-secondary" onclick="exportUsersPDF()">
+                                    <i class="fas fa-file-pdf"></i>
+                                    Exporter PDF
+                                </button>
+                                <button class="btn-primary" onclick="showCreateAgentModal()">
+                                    <i class="fas fa-user-plus"></i>
+                                    Créer Agent
+                                </button>
+                            </div>
+                        </div>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <h3 id="totalUsersCount">0</h3>
+                                    <p>Utilisateurs totaux</p>
+                                    <small class="stat-change positive">+12%</small>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-user-tie"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <h3 id="totalAgentsCount">0</h3>
+                                    <p>Agents actifs</p>
+                                    <small class="stat-change positive">+5%</small>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-shopping-bag"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <h3 id="totalOrdersCount">0</h3>
+                                    <p>Commandes totales</p>
+                                    <small class="stat-change positive">+28%</small>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-money-bill-wave"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <h3 id="totalRevenueCount">0</h3>
+                                    <p>Revenus (FCFA)</p>
+                                    <small class="stat-change positive">+15%</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="charts-grid">
+                            <div class="chart-card">
+                                <h3>Commandes par jour</h3>
+                                <canvas id="ordersChart"></canvas>
+                            </div>
+                            <div class="chart-card">
+                                <h3>Revenus mensuels</h3>
+                                <canvas id="revenueChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Users Content -->
+                <div id="adminUsersContent" class="content">
+                    <div class="users-header">
+                        <h1>Gestion des Utilisateurs</h1>
+                        <button class="btn-primary" onclick="exportUsersPDF()">
+                            <i class="fas fa-download"></i>
+                            Exporter PDF
+                        </button>
+                    </div>
+                    <div class="users-table-container">
+                        <table class="users-table" id="usersTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nom</th>
+                                    <th>Email</th>
+                                    <th>Statut</th>
+                                    <th>Date d'inscription</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <!-- Users will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Admin Agents Content -->
+                <div id="adminAgentsContent" class="content">
+                    <div class="agents-header">
+                        <h1>Gestion des Agents</h1>
+                        <button class="btn-primary" onclick="showCreateAgentModal()">
+                            <i class="fas fa-user-plus"></i>
+                            Créer Agent
+                        </button>
+                    </div>
+                    <div class="agents-grid" id="agentsGrid">
+                        <!-- Agents will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Admin Orders Content -->
+                <div id="adminOrdersContent" class="content">
+                    <div class="orders-header">
+                        <h1>Gestion des Commandes</h1>
+                        <button class="btn-secondary" onclick="exportOrdersPDF()">
+                            <i class="fas fa-file-pdf"></i>
+                            Exporter PDF
+                        </button>
+                    </div>
+                    <div class="orders-table-container">
+                        <table class="orders-table" id="ordersTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Utilisateur</th>
+                                    <th>Plat</th>
+                                    <th>Quantité</th>
+                                    <th>Prix</th>
+                                    <th>Statut</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ordersTableBody">
+                                <!-- Orders will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Admin Menu Management Content -->
+                <div id="adminMenuManagementContent" class="content">
+                    <div class="menu-management-header">
+                        <h1>Gestion du Menu</h1>
+                        <button class="btn-primary" onclick="showAddFoodModal()">
+                            <i class="fas fa-plus"></i>
+                            Ajouter Plat
+                        </button>
+                    </div>
+                    <div class="menu-management-tabs">
+                        <button class="tab-btn active" onclick="showMenuDay('lundi')">Lundi</button>
+                        <button class="tab-btn" onclick="showMenuDay('mardi')">Mardi</button>
+                        <button class="tab-btn" onclick="showMenuDay('mercredi')">Mercredi</button>
+                        <button class="tab-btn" onclick="showMenuDay('jeudi')">Jeudi</button>
+                        <button class="tab-btn" onclick="showMenuDay('vendredi')">Vendredi</button>
+                        <button class="tab-btn" onclick="showMenuDay('samedi')">Samedi</button>
+                    </div>
+                    <div class="menu-management-content" id="menuManagementContent">
+                        <!-- Menu items will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Admin Activities Content -->
+                <div id="adminActivitiesContent" class="content">
+                    <h1>Activités des utilisateurs</h1>
+                    <div class="activities-list" id="activitiesList">
+                        <!-- Activities will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Admin Reviews Content -->
+                <div id="adminReviewsContent" class="content">
+                    <h1>Avis des utilisateurs</h1>
+                    <div class="reviews-list" id="reviewsList">
+                        <!-- Reviews will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Admin Messages Content -->
+                <div id="adminMessagesContent" class="content">
+                    <div class="messages-header">
+                        <h1>Messages</h1>
+                        <button class="btn-primary" onclick="showSendMessageModal()">
+                            <i class="fas fa-paper-plane"></i>
+                            Envoyer Message
+                        </button>
+                    </div>
+                    <div class="messages-list" id="messagesList">
+                        <!-- Messages will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Admin Settings Content -->
+                <div id="adminSettingsContent" class="content">
+                    <h1>Paramètres du système</h1>
+                    <div class="settings-grid">
+                        <div class="setting-card">
+                            <h3>Configuration générale</h3>
+                            <div class="setting-item">
+                                <label>Nom de l'application</label>
+                                <input type="text" value="Cantine Universitaire">
+                            </div>
+                            <div class="setting-item">
+                                <label>Email de contact</label>
+                                <input type="email" value="contact@cantine-uni.com">
+                            </div>
+                        </div>
+                        <div class="setting-card">
+                            <h3>Notifications</h3>
+                            <div class="setting-item">
+                                <label class="switch">
+                                    <input type="checkbox" checked>
+                                    <span class="slider"></span>
+                                    Notifications email
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <label class="switch">
+                                    <input type="checkbox" checked>
+                                    <span class="slider"></span>
+                                    Notifications push
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Agent Dashboard -->
+    <div id="agentDashboard" class="page dashboard agent-dashboard" style="display: none;">
+        <!-- Theme Toggle -->
+        <div class="theme-toggle-container">
+            <label class="theme-toggle">
+                <input type="checkbox" id="agentThemeToggle" onchange="toggleTheme()">
+                <span class="theme-slider">
+                    <i class="fas fa-sun"></i>
+                    <i class="fas fa-moon"></i>
+                </span>
+            </label>
+        </div>
+
+        <!-- Mobile Menu Toggle -->
+        <button class="mobile-menu-toggle agent-mobile-toggle" onclick="toggleAgentMobileMenu()">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <!-- Header -->
+        <header class="header agent-header">
+            <div class="header-content">
+                <div class="header-left">
+                    <div class="logo agent-logo">
+                        <div class="logo-icon">
+                            <div class="logo-dot"></div>
+                            <span>CU</span>
+                        </div>
+                    </div>
+                    <div class="header-text">
+                        <h1>Agent</h1>
+                        <p>Tableau de bord agent</p>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="user-section">
+                        <div class="user-info">
+                            <div class="user-details">
+                                <span class="user-name">Agent A237</span>
+                                <span class="user-status">Agent</span>
+                            </div>
+                            <div class="user-avatar agent-avatar">AG</div>
+                            <button class="logout-btn agent-logout" onclick="logout()" title="Déconnexion">
+                                <i class="fas fa-sign-out-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Time Display -->
+        <div class="time-display-below-nav agent-time" id="agentTimeDisplay"></div>
+
+        <div class="dashboard-layout">
+            <!-- Agent Sidebar -->
+            <aside class="sidebar agent-sidebar" id="agentSidebar">
+                <div class="sidebar-content">
+                    <h2>Agent</h2>
+                    <nav class="sidebar-nav">
+                        <a href="#" class="sidebar-link active" onclick="setAgentSidebarActive(this); showAgentContent('agentHomeContent')">
+                            <i class="fas fa-home"></i>
+                            Accueil
+                        </a>
+                        <a href="#" class="sidebar-link" onclick="setAgentSidebarActive(this); showAgentContent('agentOrdersContent')">
+                            <i class="fas fa-shopping-bag"></i>
+                            Commandes
+                        </a>
+                        <a href="#" class="sidebar-link" onclick="setAgentSidebarActive(this); showAgentContent('agentUploadContent')">
+                            <i class="fas fa-upload"></i>
+                            Upload Images
+                        </a>
+                        <a href="#" class="sidebar-link" onclick="setAgentSidebarActive(this); showAgentContent('agentStatsContent')">
+                            <i class="fas fa-chart-bar"></i>
+                            Statistiques
+                        </a>
+                    </nav>
+                </div>
+            </aside>
+
+            <!-- Agent Main Content -->
+            <main class="main-content agent-main">
+                <!-- Agent Home Content -->
+                <div id="agentHomeContent" class="content active">
+                    <div class="agent-home">
+                        <h1>Tableau de bord agent</h1>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-shopping-bag"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <h3 id="agentOrdersCount">0</h3>
+                                    <p>Commandes aujourd'hui</p>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <h3 id="agentConfirmedCount">0</h3>
+                                    <p>Confirmées</p>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <h3 id="agentPendingCount">0</h3>
+                                    <p>En attente</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Agent Orders Content -->
+                <div id="agentOrdersContent" class="content">
+                    <div class="orders-header">
+                        <h1>Gestion des Commandes</h1>
+                    </div>
+                    <div class="orders-table-container">
+                        <table class="orders-table" id="agentOrdersTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Utilisateur</th>
+                                    <th>Plat</th>
+                                    <th>Quantité</th>
+                                    <th>Prix</th>
+                                    <th>Statut</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="agentOrdersTableBody">
+                                <!-- Orders will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Agent Upload Content -->
+                <div id="agentUploadContent" class="content">
+                    <h1>Upload d'images</h1>
+                    <div class="upload-container">
+                        <div class="upload-card">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <h3>Ajouter une image de plat</h3>
+                            <input type="file" id="agentImageUpload" accept="image/*" onchange="handleAgentImageUpload(event)">
+                            <button class="btn-primary" onclick="document.getElementById('agentImageUpload').click()">
+                                <i class="fas fa-upload"></i>
+                                Choisir une image
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Agent Stats Content -->
+                <div id="agentStatsContent" class="content">
+                    <h1>Mes Statistiques</h1>
+                    <div class="agent-stats-grid">
+                        <div class="stat-card">
+                            <h3>Performance mensuelle</h3>
+                            <canvas id="agentPerformanceChart"></canvas>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Commandes traitées</h3>
+                            <canvas id="agentOrdersChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Create Agent Modal -->
+    <div id="createAgentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Créer un nouvel agent</h3>
+                <button class="close-btn" onclick="closeCreateAgentModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="createAgentForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Prénom</label>
+                        <input type="text" id="agentFirstName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Nom</label>
+                        <input type="text" id="agentLastName" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="agentEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Mot de passe</label>
+                    <input type="password" id="agentPassword" required>
+                </div>
+                <div class="form-group">
+                    <label>Code agent</label>
+                    <input type="text" id="agentCode" placeholder="Ex: A001" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeCreateAgentModal()">Annuler</button>
+                    <button type="submit" class="btn-primary">Créer Agent</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Food Modal -->
+    <div id="addFoodModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Ajouter un plat</h3>
+                <button class="close-btn" onclick="closeAddFoodModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="addFoodForm">
+                <div class="form-group">
+                    <label>Nom du plat</label>
+                    <input type="text" id="foodName" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="foodDescription" required></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Prix (FCFA)</label>
+                        <input type="number" id="foodPrice" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Catégorie</label>
+                        <select id="foodCategory" required>
+                            <option value="standard">Standard</option>
+                            <option value="vip">VIP</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Jour</label>
+                        <select id="foodDay" required>
+                            <option value="lundi">Lundi</option>
+                            <option value="mardi">Mardi</option>
+                            <option value="mercredi">Mercredi</option>
+                            <option value="jeudi">Jeudi</option>
+                            <option value="vendredi">Vendredi</option>
+                            <option value="samedi">Samedi</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Période</label>
+                        <select id="foodPeriod" required>
+                            <option value="midi">Midi</option>
+                            <option value="soir">Soir</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Image</label>
+                    <input type="file" id="foodImage" accept="image/*" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeAddFoodModal()">Annuler</button>
+                    <button type="submit" class="btn-primary">Ajouter Plat</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Send Message Modal -->
+    <div id="sendMessageModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Envoyer un message</h3>
+                <button class="close-btn" onclick="closeSendMessageModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="sendMessageForm">
+                <div class="form-group">
+                    <label>Destinataire</label>
+                    <select id="messageRecipient" required>
+                        <option value="">Sélectionner un utilisateur</option>
+                        <option value="all">Tous les utilisateurs</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Sujet</label>
+                    <input type="text" id="messageSubject" required>
+                </div>
+                <div class="form-group">
+                    <label>Message</label>
+                    <textarea id="messageContent" required></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeSendMessageModal()">Annuler</button>
+                    <button type="submit" class="btn-primary">Envoyer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- User Review Modal -->
+    <div id="userReviewModal" class="modal">
+        <form id="userReviewForm" class="modal-content" onsubmit="handleUserReview(event)">
+            <h3>Donner un avis sur <span id="reviewDishName"></span></h3>
+            <label for="reviewRating">Note (1-5):</label>
+            <select id="reviewRating" required>
+                <option value="">Sélectionner</option>
+                <option value="1">1 ★</option>
+                <option value="2">2 ★★</option>
+                <option value="3">3 ★★★</option>
+                <option value="4">4 ★★★★</option>
+                <option value="5">5 ★★★★★</option>
+            </select>
+            <label for="reviewComment">Commentaire:</label>
+            <textarea id="reviewComment" required></textarea>
+            <div style="margin-top:1rem;">
+                <button type="submit" class="btn-primary">Envoyer</button>
+                <button type="button" class="btn-secondary" onclick="closeReviewModal()">Annuler</button>
+            </div>
+        </form>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
