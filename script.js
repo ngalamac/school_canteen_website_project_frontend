@@ -1,7 +1,6 @@
 // Application State
 let currentUser = null;
 let currentUserType = null; // 'user', 'admin', 'agent'
-let currentQuantity = 2;
 let cart = [];
 let users = [];
 let orders = [];
@@ -10,6 +9,22 @@ let activities = [];
 let reviews = [];
 let messages = [];
 let reservations = [];
+let testimonials = [];
+let payments = [];
+let notifications = [];
+
+// Current reservation quantity
+let currentReservationQuantity = 1;
+let currentEditReservationQuantity = 1;
+
+// Permissions
+let agentPermissions = {
+    canCreateUser: true,
+    canEditUser: true,
+    canDeleteUser: false,
+    canManageMenu: true,
+    canManagePayments: true
+};
 
 // Admin credentials
 const adminCredentials = {
@@ -17,28 +32,70 @@ const adminCredentials = {
     password: 'admin123@5'
 };
 
-// Agent credentials
+// Agent credentials  
 const agentCredentials = {
     username: 'agentA237@',
     password: 'agent237@A'
 };
 
-// Extended menu data with Saturday
+// Enhanced menu data with 6 foods per day (3 morning, 3 evening) + 2 drinks
 const menuData = {
     lundi: {
-        midi: [
+        matin: [
             {
                 id: '1',
-                name: 'SPAGHETTIS',
-                description: 'Spaghettis américains au persil super délicieux',
-                price: 750,
+                name: 'OMELETTE AU JAMBON',
+                description: 'Omelette savoureuse avec jambon et légumes frais',
+                price: 800,
                 category: 'standard',
-                rating: 4.2,
-                reviews: 15,
-                image: 'https://images.pexels.com/photos/1279330/pexels-photo-1279330.jpeg?auto=compress&cs=tinysrgb&w=400'
+                rating: 4.3,
+                reviews: 18,
+                image: 'https://images.pexels.com/photos/824635/pexels-photo-824635.jpeg?auto=compress&cs=tinysrgb&w=400'
             },
             {
                 id: '2',
+                name: 'PAIN GRILLÉ AVOCAT',
+                description: 'Pain complet grillé avec avocat frais et épices',
+                price: 650,
+                category: 'vip',
+                rating: 4.5,
+                reviews: 22,
+                image: 'https://images.pexels.com/photos/1351238/pexels-photo-1351238.jpeg?auto=compress&cs=tinysrgb&w=400'
+            },
+            {
+                id: '3',
+                name: 'PORRIDGE BANANE',
+                description: 'Porridge d\'avoine avec banane et miel naturel',
+                price: 500,
+                category: 'standard',
+                rating: 4.1,
+                reviews: 15,
+                image: 'https://images.pexels.com/photos/216951/pexels-photo-216951.jpeg?auto=compress&cs=tinysrgb&w=400'
+            }
+        ],
+        soir: [
+            {
+                id: '4',
+                name: 'NDOLÉ TRADITIONNEL',
+                description: 'Plat traditionnel camerounais aux arachides et épinards',
+                price: 1300,
+                category: 'vip',
+                rating: 4.7,
+                reviews: 32,
+                image: 'https://images.pexels.com/photos/1640772/pexels-photo-1640772.jpeg?auto=compress&cs=tinysrgb&w=400'
+            },
+            {
+                id: '5',
+                name: 'THIEBOUDIENNE',
+                description: 'Riz au poisson sénégalais avec légumes frais',
+                price: 1100,
+                category: 'vip',
+                rating: 4.6,
+                reviews: 28,
+                image: 'https://images.pexels.com/photos/958545/pexels-photo-958545.jpeg?auto=compress&cs=tinysrgb&w=400'
+            },
+            {
+                id: '6',
                 name: 'POULET BRAISÉ',
                 description: 'Poulet braisé avec sauce tomate et épices africaines',
                 price: 1200,
@@ -46,133 +103,165 @@ const menuData = {
                 rating: 4.5,
                 reviews: 25,
                 image: 'https://images.pexels.com/photos/2338407/pexels-photo-2338407.jpeg?auto=compress&cs=tinysrgb&w=400'
-            },
-            {
-                id: '3',
-                name: 'THIEBOUDIENNE',
-                description: 'Riz au poisson sénégalais avec légumes frais',
-                price: 1000,
-                category: 'vip',
-                rating: 4.8,
-                reviews: 30,
-                image: 'https://images.pexels.com/photos/958545/pexels-photo-958545.jpeg?auto=compress&cs=tinysrgb&w=400'
-            },
-            {
-                id: '4',
-                name: 'NDOLÉ',
-                description: 'Plat traditionnel camerounais aux arachides et épinards',
-                price: 1300,
-                category: 'vip',
-                rating: 4.7,
-                reviews: 22,
-                image: 'https://images.pexels.com/photos/1640772/pexels-photo-1640772.jpeg?auto=compress&cs=tinysrgb&w=400'
             }
         ],
-        soir: [
+        boissons: [
             {
-                id: '5',
-                name: 'RIZ-MAYO',
-                description: 'Un riz accompagné de carotte pomme de terre et mayonnaise qui fait saliver',
-                price: 1000,
-                category: 'vip',
-                rating: 4.3,
-                reviews: 28,
-                image: 'https://images.pexels.com/photos/1633525/pexels-photo-1633525.jpeg?auto=compress&cs=tinysrgb&w=400'
-            },
-            {
-                id: '6',
-                name: 'SAUCE GRAINE',
-                description: 'Sauce graine de palme avec viande et poisson fumé',
-                price: 1100,
-                category: 'standard',
+                id: '7',
+                name: 'JUS D\'ORANGE FRAIS',
+                description: 'Jus d\'orange pressé à froid, 100% naturel',
+                price: 300,
+                category: 'boisson',
                 rating: 4.4,
                 reviews: 20,
-                image: 'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?auto=compress&cs=tinysrgb&w=400'
+                image: 'https://images.pexels.com/photos/96974/pexels-photo-96974.jpeg?auto=compress&cs=tinysrgb&w=400'
+            },
+            {
+                id: '8',
+                name: 'THÉ VERT MENTHE',
+                description: 'Thé vert bio avec feuilles de menthe fraîche',
+                price: 250,
+                category: 'boisson',
+                rating: 4.2,
+                reviews: 16,
+                image: 'https://images.pexels.com/photos/1417945/pexels-photo-1417945.jpeg?auto=compress&cs=tinysrgb&w=400'
             }
         ]
     },
     mardi: {
-        midi: [
+        matin: [
             {
-                id: '7',
-                name: 'GARBA',
-                description: 'Attiéké avec thon et légumes, spécialité ivoirienne',
-                price: 800,
-                category: 'standard',
-                rating: 4.1,
-                reviews: 22,
-                image: 'https://images.pexels.com/photos/1640774/pexels-photo-1640774.jpeg?auto=compress&cs=tinysrgb&w=400'
+                id: '9',
+                name: 'PANCAKES AUX FRUITS',
+                description: 'Pancakes moelleux avec fruits frais et sirop d\'érable',
+                price: 750,
+                category: 'vip',
+                rating: 4.6,
+                reviews: 24,
+                image: 'https://images.pexels.com/photos/376464/pexels-photo-376464.jpeg?auto=compress&cs=tinysrgb&w=400'
             },
             {
-                id: '8',
+                id: '10',
+                name: 'CROISSANT BEURRE',
+                description: 'Croissant français croustillant avec beurre frais',
+                price: 400,
+                category: 'standard',
+                rating: 4.3,
+                reviews: 19,
+                image: 'https://images.pexels.com/photos/2135/food-france-morning-breakfast.jpg?auto=compress&cs=tinysrgb&w=400'
+            },
+            {
+                id: '11',
+                name: 'SMOOTHIE TROPICAL',
+                description: 'Mélange de mangue, ananas et lait de coco',
+                price: 600,
+                category: 'vip',
+                rating: 4.4,
+                reviews: 21,
+                image: 'https://images.pexels.com/photos/1267320/pexels-photo-1267320.jpeg?auto=compress&cs=tinysrgb&w=400'
+            }
+        ],
+        soir: [
+            {
+                id: '12',
+                name: 'COUSCOUS ROYAL',
+                description: 'Couscous traditionnel avec agneau et légumes',
+                price: 1400,
+                category: 'vip',
+                rating: 4.8,
+                reviews: 35,
+                image: 'https://images.pexels.com/photos/958547/pexels-photo-958547.jpeg?auto=compress&cs=tinysrgb&w=400'
+            },
+            {
+                id: '13',
                 name: 'POISSON BRAISÉ',
                 description: 'Poisson braisé aux épices avec plantain',
-                price: 1400,
+                price: 1350,
                 category: 'vip',
                 rating: 4.7,
                 reviews: 30,
                 image: 'https://images.pexels.com/photos/725991/pexels-photo-725991.jpeg?auto=compress&cs=tinysrgb&w=400'
             },
             {
-                id: '9',
-                name: 'JOLLOF RICE',
-                description: 'Riz jollof épicé avec légumes et épices',
-                price: 900,
+                id: '14',
+                name: 'RIZ JOLLOF',
+                description: 'Riz jollof épicé avec légumes et viande',
+                price: 1000,
                 category: 'standard',
-                rating: 4.3,
-                reviews: 18,
+                rating: 4.4,
+                reviews: 26,
                 image: 'https://images.pexels.com/photos/2313682/pexels-photo-2313682.jpeg?auto=compress&cs=tinysrgb&w=400'
             }
         ],
-        soir: [
+        boissons: [
             {
-                id: '10',
-                name: 'KEDJENOU',
-                description: 'Poulet kedjenou traditionnel aux légumes',
-                price: 1350,
-                category: 'vip',
-                rating: 4.9,
-                reviews: 35,
-                image: 'https://images.pexels.com/photos/2338408/pexels-photo-2338408.jpeg?auto=compress&cs=tinysrgb&w=400'
+                id: '15',
+                name: 'CAFÉ ESPRESSO',
+                description: 'Café espresso italien, corsé et aromatique',
+                price: 350,
+                category: 'boisson',
+                rating: 4.5,
+                reviews: 28,
+                image: 'https://images.pexels.com/photos/312418/pexels-photo-312418.jpeg?auto=compress&cs=tinysrgb&w=400'
             },
             {
-                id: '11',
-                name: 'FUFU ET SAUCE',
-                description: 'Fufu avec sauce d\'arachide et légumes',
-                price: 1250,
-                category: 'vip',
-                rating: 4.5,
-                reviews: 27,
-                image: 'https://images.pexels.com/photos/4518843/pexels-photo-4518843.jpeg?auto=compress&cs=tinysrgb&w=400'
+                id: '16',
+                name: 'SMOOTHIE ROUGE',
+                description: 'Mélange de fraises, framboises et yaourt',
+                price: 450,
+                category: 'boisson',
+                rating: 4.3,
+                reviews: 18,
+                image: 'https://images.pexels.com/photos/775032/pexels-photo-775032.jpeg?auto=compress&cs=tinysrgb&w=400'
             }
         ]
     },
     mercredi: {
-        midi: [
+        matin: [
             {
-                id: '12',
-                name: 'COUSCOUS POULET',
-                description: 'Couscous traditionnel avec poulet et légumes',
-                price: 1250,
+                id: '17',
+                name: 'TOAST FRANÇAIS',
+                description: 'Pain perdu à la cannelle avec miel et fruits',
+                price: 700,
                 category: 'vip',
                 rating: 4.4,
-                reviews: 28,
-                image: 'https://images.pexels.com/photos/958547/pexels-photo-958547.jpeg?auto=compress&cs=tinysrgb&w=400'
+                reviews: 22,
+                image: 'https://images.pexels.com/photos/103124/pexels-photo-103124.jpeg?auto=compress&cs=tinysrgb&w=400'
             },
             {
-                id: '13',
-                name: 'PLANTAIN FRY',
-                description: 'Plantain frit avec sauce tomate épicée',
-                price: 600,
+                id: '18',
+                name: 'YAOURT GRANOLA',
+                description: 'Yaourt grec avec granola maison et fruits secs',
+                price: 550,
                 category: 'standard',
-                rating: 4.0,
+                rating: 4.2,
+                reviews: 17,
+                image: 'https://images.pexels.com/photos/1092730/pexels-photo-1092730.jpeg?auto=compress&cs=tinysrgb&w=400'
+            },
+            {
+                id: '19',
+                name: 'MUFFIN MYRTILLES',
+                description: 'Muffin aux myrtilles fraîches, fait maison',
+                price: 450,
+                category: 'standard',
+                rating: 4.1,
                 reviews: 14,
-                image: 'https://images.pexels.com/photos/5410400/pexels-photo-5410400.jpeg?auto=compress&cs=tinysrgb&w=400'
+                image: 'https://images.pexels.com/photos/2067396/pexels-photo-2067396.jpeg?auto=compress&cs=tinysrgb&w=400'
             }
         ],
         soir: [
             {
-                id: '14',
+                id: '20',
+                name: 'KEDJENOU DE POULET',
+                description: 'Poulet kedjenou traditionnel aux légumes',
+                price: 1350,
+                category: 'vip',
+                rating: 4.9,
+                reviews: 38,
+                image: 'https://images.pexels.com/photos/2338408/pexels-photo-2338408.jpeg?auto=compress&cs=tinysrgb&w=400'
+            },
+            {
+                id: '21',
                 name: 'SAUCE ARACHIDE',
                 description: 'Sauce arachide avec riz blanc et viande',
                 price: 1200,
@@ -182,21 +271,75 @@ const menuData = {
                 image: 'https://images.pexels.com/photos/2338409/pexels-photo-2338409.jpeg?auto=compress&cs=tinysrgb&w=400'
             },
             {
-                id: '15',
-                name: 'BANKU ET TILAPIA',
-                description: 'Banku avec tilapia grillé et sauce piquante',
-                price: 1400,
-                category: 'vip',
-                rating: 4.7,
-                reviews: 26,
-                image: 'https://images.pexels.com/photos/4085700/pexels-photo-4085700.jpeg?auto=compress&cs=tinysrgb&w=400'
+                id: '22',
+                name: 'PLANTAIN FRY',
+                description: 'Plantain frit avec sauce tomate épicée',
+                price: 800,
+                category: 'standard',
+                rating: 4.2,
+                reviews: 19,
+                image: 'https://images.pexels.com/photos/5410400/pexels-photo-5410400.jpeg?auto=compress&cs=tinysrgb&w=400'
+            }
+        ],
+        boissons: [
+            {
+                id: '23',
+                name: 'JUS DE BISSAP',
+                description: 'Jus d\'hibiscus traditionnel, rafraîchissant',
+                price: 300,
+                category: 'boisson',
+                rating: 4.3,
+                reviews: 25,
+                image: 'https://images.pexels.com/photos/1435737/pexels-photo-1435737.jpeg?auto=compress&cs=tinysrgb&w=400'
+            },
+            {
+                id: '24',
+                name: 'CHOCOLAT CHAUD',
+                description: 'Chocolat chaud onctueux avec chantilly',
+                price: 400,
+                category: 'boisson',
+                rating: 4.4,
+                reviews: 20,
+                image: 'https://images.pexels.com/photos/434213/pexels-photo-434213.jpeg?auto=compress&cs=tinysrgb&w=400'
             }
         ]
     },
     jeudi: {
-        midi: [
+        matin: [
             {
-                id: '16',
+                id: '25',
+                name: 'SANDWICH CLUB',
+                description: 'Sandwich club avec poulet, bacon et crudités',
+                price: 850,
+                category: 'vip',
+                rating: 4.5,
+                reviews: 26,
+                image: 'https://images.pexels.com/photos/1633578/pexels-photo-1633578.jpeg?auto=compress&cs=tinysrgb&w=400'
+            },
+            {
+                id: '26',
+                name: 'FRUIT BOWL',
+                description: 'Bol de fruits frais de saison avec miel',
+                price: 600,
+                category: 'standard',
+                rating: 4.3,
+                reviews: 21,
+                image: 'https://images.pexels.com/photos/1092730/pexels-photo-1092730.jpeg?auto=compress&cs=tinysrgb&w=400'
+            },
+            {
+                id: '27',
+                name: 'BAGEL SAUMON',
+                description: 'Bagel avec saumon fumé, fromage frais et câpres',
+                price: 950,
+                category: 'vip',
+                rating: 4.6,
+                reviews: 23,
+                image: 'https://images.pexels.com/photos/103124/pexels-photo-103124.jpeg?auto=compress&cs=tinysrgb&w=400'
+            }
+        ],
+        soir: [
+            {
+                id: '28',
                 name: 'YASSA POULET',
                 description: 'Poulet yassa sénégalais aux oignons',
                 price: 1300,
@@ -206,43 +349,85 @@ const menuData = {
                 image: 'https://images.pexels.com/photos/725992/pexels-photo-725992.jpeg?auto=compress&cs=tinysrgb&w=400'
             },
             {
-                id: '17',
-                name: 'EGUSI SOUP',
-                description: 'Soupe d\'egusi avec viande et poisson fumé',
-                price: 1100,
-                category: 'vip',
-                rating: 4.4,
-                reviews: 21,
-                image: 'https://images.pexels.com/photos/4518845/pexels-photo-4518845.jpeg?auto=compress&cs=tinysrgb&w=400'
-            }
-        ],
-        soir: [
-            {
-                id: '18',
-                name: 'SUYA',
-                description: 'Brochettes de viande épicées grillées',
-                price: 1100,
+                id: '29',
+                name: 'FUFU SAUCE GOMBO',
+                description: 'Fufu traditionnel avec sauce gombo et viande',
+                price: 1150,
                 category: 'vip',
                 rating: 4.5,
-                reviews: 25,
-                image: 'https://images.pexels.com/photos/2338411/pexels-photo-2338411.jpeg?auto=compress&cs=tinysrgb&w=400'
+                reviews: 27,
+                image: 'https://images.pexels.com/photos/4518843/pexels-photo-4518843.jpeg?auto=compress&cs=tinysrgb&w=400'
             },
             {
-                id: '19',
-                name: 'PEPPER SOUP',
-                description: 'Soupe de poivre épicée avec viande de chèvre',
-                price: 1200,
-                category: 'vip',
-                rating: 4.6,
-                reviews: 19,
-                image: 'https://images.pexels.com/photos/4518844/pexels-photo-4518844.jpeg?auto=compress&cs=tinysrgb&w=400'
+                id: '30',
+                name: 'GRILLED CHICKEN',
+                description: 'Poulet grillé avec légumes et riz pilaf',
+                price: 1100,
+                category: 'standard',
+                rating: 4.3,
+                reviews: 24,
+                image: 'https://images.pexels.com/photos/2338407/pexels-photo-2338407.jpeg?auto=compress&cs=tinysrgb&w=400'
+            }
+        ],
+        boissons: [
+            {
+                id: '31',
+                name: 'JUS DE GINGEMBRE',
+                description: 'Jus de gingembre frais, énergisant et épicé',
+                price: 350,
+                category: 'boisson',
+                rating: 4.2,
+                reviews: 18,
+                image: 'https://images.pexels.com/photos/1435737/pexels-photo-1435737.jpeg?auto=compress&cs=tinysrgb&w=400'
+            },
+            {
+                id: '32',
+                name: 'LATTE VANILLE',
+                description: 'Café latte avec sirop de vanille et mousse de lait',
+                price: 450,
+                category: 'boisson',
+                rating: 4.4,
+                reviews: 22,
+                image: 'https://images.pexels.com/photos/434213/pexels-photo-434213.jpeg?auto=compress&cs=tinysrgb&w=400'
             }
         ]
     },
     vendredi: {
-        midi: [
+        matin: [
             {
-                id: '20',
+                id: '33',
+                name: 'CRÊPE NUTELLA',
+                description: 'Crêpe française avec Nutella et banane',
+                price: 650,
+                category: 'vip',
+                rating: 4.7,
+                reviews: 29,
+                image: 'https://images.pexels.com/photos/376464/pexels-photo-376464.jpeg?auto=compress&cs=tinysrgb&w=400'
+            },
+            {
+                id: '34',
+                name: 'ENGLISH BREAKFAST',
+                description: 'Petit-déjeuner anglais complet avec œufs et bacon',
+                price: 1100,
+                category: 'vip',
+                rating: 4.6,
+                reviews: 31,
+                image: 'https://images.pexels.com/photos/824635/pexels-photo-824635.jpeg?auto=compress&cs=tinysrgb&w=400'
+            },
+            {
+                id: '35',
+                name: 'CÉRÉALES PREMIUM',
+                description: 'Mélange de céréales avec lait frais et fruits',
+                price: 450,
+                category: 'standard',
+                rating: 4.1,
+                reviews: 16,
+                image: 'https://images.pexels.com/photos/216951/pexels-photo-216951.jpeg?auto=compress&cs=tinysrgb&w=400'
+            }
+        ],
+        soir: [
+            {
+                id: '36',
                 name: 'CAPITAINE BRAISÉ',
                 description: 'Poisson capitaine braisé aux épices',
                 price: 1500,
@@ -252,44 +437,86 @@ const menuData = {
                 image: 'https://images.pexels.com/photos/725993/pexels-photo-725993.jpeg?auto=compress&cs=tinysrgb&w=400'
             },
             {
-                id: '21',
-                name: 'BOBOTIE',
-                description: 'Plat sud-africain aux épices douces',
-                price: 1350,
-                category: 'vip',
-                rating: 4.3,
-                reviews: 17,
-                image: 'https://images.pexels.com/photos/4085699/pexels-photo-4085699.jpeg?auto=compress&cs=tinysrgb&w=400'
-            }
-        ],
-        soir: [
-            {
-                id: '22',
-                name: 'TILAPIA GRILLÉ',
-                description: 'Tilapia grillé avec attiéké et salade',
-                price: 1350,
+                id: '37',
+                name: 'SUYA BEEF',
+                description: 'Brochettes de bœuf épicées grillées',
+                price: 1250,
                 category: 'vip',
                 rating: 4.6,
-                reviews: 29,
+                reviews: 28,
                 image: 'https://images.pexels.com/photos/2338411/pexels-photo-2338411.jpeg?auto=compress&cs=tinysrgb&w=400'
             },
             {
-                id: '23',
-                name: 'BILTONG SALAD',
-                description: 'Salade fraîche avec biltong et légumes',
-                price: 950,
-                category: 'standard',
+                id: '38',
+                name: 'PEPPER SOUP',
+                description: 'Soupe de poivre épicée avec viande de chèvre',
+                price: 1200,
+                category: 'vip',
+                rating: 4.5,
+                reviews: 25,
+                image: 'https://images.pexels.com/photos/4518844/pexels-photo-4518844.jpeg?auto=compress&cs=tinysrgb&w=400'
+            }
+        ],
+        boissons: [
+            {
+                id: '39',
+                name: 'MOJITO VIRGIN',
+                description: 'Mojito sans alcool avec menthe et citron vert',
+                price: 500,
+                category: 'boisson',
+                rating: 4.5,
+                reviews: 26,
+                image: 'https://images.pexels.com/photos/1435737/pexels-photo-1435737.jpeg?auto=compress&cs=tinysrgb&w=400'
+            },
+            {
+                id: '40',
+                name: 'THÉ GLACÉ PÊCHE',
+                description: 'Thé glacé aromatisé à la pêche',
+                price: 350,
+                category: 'boisson',
                 rating: 4.2,
-                reviews: 16,
-                image: 'https://images.pexels.com/photos/1640771/pexels-photo-1640771.jpeg?auto=compress&cs=tinysrgb&w=400'
+                reviews: 19,
+                image: 'https://images.pexels.com/photos/1417945/pexels-photo-1417945.jpeg?auto=compress&cs=tinysrgb&w=400'
             }
         ]
     },
     samedi: {
-        midi: [
+        matin: [
             {
-                id: '24',
-                name: 'MAFE',
+                id: '41',
+                name: 'BRUNCH ROYAL',
+                description: 'Brunch complet avec œufs Benedict et saumon',
+                price: 1200,
+                category: 'vip',
+                rating: 4.8,
+                reviews: 34,
+                image: 'https://images.pexels.com/photos/824635/pexels-photo-824635.jpeg?auto=compress&cs=tinysrgb&w=400'
+            },
+            {
+                id: '42',
+                name: 'AÇAÍ BOWL',
+                description: 'Bowl d\'açaí avec granola et fruits tropicaux',
+                price: 800,
+                category: 'vip',
+                rating: 4.6,
+                reviews: 27,
+                image: 'https://images.pexels.com/photos/1092730/pexels-photo-1092730.jpeg?auto=compress&cs=tinysrgb&w=400'
+            },
+            {
+                id: '43',
+                name: 'PAIN COMPLET MIEL',
+                description: 'Pain complet grillé avec miel et beurre',
+                price: 400,
+                category: 'standard',
+                rating: 4.2,
+                reviews: 15,
+                image: 'https://images.pexels.com/photos/1351238/pexels-photo-1351238.jpeg?auto=compress&cs=tinysrgb&w=400'
+            }
+        ],
+        soir: [
+            {
+                id: '44',
+                name: 'MAFÉ TRADITIONNEL',
                 description: 'Ragoût d\'arachide sénégalais avec riz',
                 price: 1250,
                 category: 'vip',
@@ -298,56 +525,46 @@ const menuData = {
                 image: 'https://images.pexels.com/photos/4085701/pexels-photo-4085701.jpeg?auto=compress&cs=tinysrgb&w=400'
             },
             {
-                id: '25',
-                name: 'KELEWELE',
-                description: 'Plantain épicé frit avec gingembre',
-                price: 700,
-                category: 'standard',
-                rating: 4.1,
-                reviews: 20,
-                image: 'https://images.pexels.com/photos/5410401/pexels-photo-5410401.jpeg?auto=compress&cs=tinysrgb&w=400'
-            },
-            {
-                id: '26',
-                name: 'MOROCCAN TAGINE',
-                description: 'Tajine marocain aux légumes et épices',
-                price: 1400,
+                id: '45',
+                name: 'TILAPIA GRILLÉ',
+                description: 'Tilapia grillé avec attiéké et salade',
+                price: 1350,
                 category: 'vip',
                 rating: 4.8,
-                reviews: 24,
-                image: 'https://images.pexels.com/photos/4085702/pexels-photo-4085702.jpeg?auto=compress&cs=tinysrgb&w=400'
-            }
-        ],
-        soir: [
-            {
-                id: '27',
-                name: 'BUNNY CHOW',
-                description: 'Pain farci au curry sud-africain',
-                price: 1100,
-                category: 'vip',
-                rating: 4.4,
-                reviews: 18,
-                image: 'https://images.pexels.com/photos/4085698/pexels-photo-4085698.jpeg?auto=compress&cs=tinysrgb&w=400'
+                reviews: 29,
+                image: 'https://images.pexels.com/photos/725994/pexels-photo-725994.jpeg?auto=compress&cs=tinysrgb&w=400'
             },
             {
-                id: '28',
-                name: 'AFRICAN RICE',
+                id: '46',
+                name: 'RIZ AFRICAIN',
                 description: 'Riz africain aux légumes et épices',
                 price: 900,
                 category: 'standard',
-                rating: 4.2,
-                reviews: 15,
+                rating: 4.3,
+                reviews: 20,
                 image: 'https://images.pexels.com/photos/2313683/pexels-photo-2313683.jpeg?auto=compress&cs=tinysrgb&w=400'
+            }
+        ],
+        boissons: [
+            {
+                id: '47',
+                name: 'JUS DE BAOBAB',
+                description: 'Jus de baobab riche en vitamines, saveur unique',
+                price: 400,
+                category: 'boisson',
+                rating: 4.3,
+                reviews: 21,
+                image: 'https://images.pexels.com/photos/1435737/pexels-photo-1435737.jpeg?auto=compress&cs=tinysrgb&w=400'
             },
             {
-                id: '29',
-                name: 'GRILLED KINGFISH',
-                description: 'Poisson roi grillé avec légumes',
-                price: 1600,
-                category: 'vip',
-                rating: 4.9,
-                reviews: 31,
-                image: 'https://images.pexels.com/photos/725994/pexels-photo-725994.jpeg?auto=compress&cs=tinysrgb&w=400'
+                id: '48',
+                name: 'FRAPPÉ CAFÉ',
+                description: 'Café frappé glacé avec chantilly',
+                price: 450,
+                category: 'boisson',
+                rating: 4.4,
+                reviews: 24,
+                image: 'https://images.pexels.com/photos/434213/pexels-photo-434213.jpeg?auto=compress&cs=tinysrgb&w=400'
             }
         ]
     }
@@ -363,25 +580,28 @@ function initializeSampleData() {
             lastName: 'Dupont',
             email: 'jean.dupont@email.com',
             status: 'Étudiant',
+            verified: true,
             joinDate: '2025-01-01'
         },
-    {
-        id: 2,
-        firstName: 'Marie',
-        lastName: 'Martin',
-        email: 'marie.martin@email.com',
-        status: 'Professeur',
-        joinDate: '2025-01-02'
-    },
-    {
-        id: 2,
-        firstName: 'Marie',
-        lastName: 'kestine',
-        email: 'marie.kestine@email.com',
-        status: 'Étudiant',
-        joinDate: '2025-07-07'
-    },
-     ];
+        {
+            id: 2,
+            firstName: 'Marie',
+            lastName: 'Martin',
+            email: 'marie.martin@email.com',
+            status: 'Professeur',
+            verified: true,
+            joinDate: '2025-01-02'
+        },
+        {
+            id: 3,
+            firstName: 'Paul',
+            lastName: 'Kestine',
+            email: 'paul.kestine@email.com',
+            status: 'Étudiant',
+            verified: false,
+            joinDate: '2025-01-03'
+        }
+    ];
 
     // Sample agents
     agents = [
@@ -393,6 +613,37 @@ function initializeSampleData() {
             code: 'A237',
             status: 'active',
             createdDate: '2025-01-01'
+        }
+    ];
+
+    // Sample testimonials
+    testimonials = [
+        {
+            id: 1,
+            name: 'Marie Dubois',
+            email: 'marie.dubois@email.com',
+            rating: 5,
+            message: 'Excellente cuisine africaine! Je recommande vivement les plats traditionnels.',
+            status: 'approved',
+            timestamp: new Date(Date.now() - 86400000).toLocaleString('fr-FR')
+        },
+        {
+            id: 2,
+            name: 'Jean-Claude Mvondo',
+            email: 'jc.mvondo@email.com',
+            rating: 4,
+            message: 'Service rapide et plats délicieux. Le Ndolé est authentique!',
+            status: 'approved',
+            timestamp: new Date(Date.now() - 172800000).toLocaleString('fr-FR')
+        },
+        {
+            id: 3,
+            name: 'Fatou Diallo',
+            email: 'fatou.diallo@email.com',
+            rating: 5,
+            message: 'Ambiance chaleureuse et cuisine de qualité. Mon nouveau resto préféré!',
+            status: 'pending',
+            timestamp: new Date(Date.now() - 3600000).toLocaleString('fr-FR')
         }
     ];
 
@@ -420,9 +671,10 @@ function initializeSampleData() {
             id: 1,
             userId: 1,
             userName: 'Jean Dupont',
-            dishName: 'NDOLÉ',
+            dishName: 'NDOLÉ TRADITIONNEL',
             rating: 5,
             comment: 'Excellent plat traditionnel!',
+            reply: null,
             timestamp: new Date().toLocaleString('fr-FR')
         },
         {
@@ -432,6 +684,7 @@ function initializeSampleData() {
             dishName: 'THIEBOUDIENNE',
             rating: 4,
             comment: 'Très bon, je recommande.',
+            reply: null,
             timestamp: new Date(Date.now() - 7200000).toLocaleString('fr-FR')
         }
     ];
@@ -448,6 +701,41 @@ function initializeSampleData() {
             read: false
         }
     ];
+
+    // Sample payments
+    payments = [
+        {
+            id: 1,
+            userId: 1,
+            userName: 'Jean Dupont',
+            amount: 1300,
+            method: 'MTN Mobile Money',
+            status: 'confirmed',
+            date: new Date().toISOString().slice(0, 16).replace('T', ' ')
+        }
+    ];
+
+    // Sample notifications
+    notifications = [
+        {
+            id: 1,
+            userId: 'all',
+            title: 'Nouvelle inscription',
+            message: 'Un nouvel utilisateur s\'est inscrit: Paul Kestine',
+            type: 'info',
+            timestamp: new Date().toLocaleString('fr-FR'),
+            read: false
+        },
+        {
+            id: 2,
+            userId: 'admin',
+            title: 'Nouveau paiement',
+            message: 'Paiement reçu de Jean Dupont - 1300 FCFA',
+            type: 'success',
+            timestamp: new Date(Date.now() - 3600000).toLocaleString('fr-FR'),
+            read: false
+        }
+    ];
 }
 
 // Theme Management
@@ -459,14 +747,14 @@ function toggleTheme() {
     body.setAttribute('data-theme', newTheme);
     localStorage.setItem('theme', newTheme);
     
-    // Update all theme toggles
     const toggles = document.querySelectorAll('#userThemeToggle, #adminThemeToggle, #agentThemeToggle');
     toggles.forEach(toggle => {
-        toggle.checked = newTheme === 'dark';
+        if (toggle) {
+            toggle.checked = newTheme === 'dark';
+        }
     });
 }
 
-// Initialize theme
 function initializeTheme() {
     const savedTheme = localStorage.getItem('theme') || 'light';
     document.body.setAttribute('data-theme', savedTheme);
@@ -508,19 +796,33 @@ function updateTimeDisplay() {
 
 // Landing Page Functions
 function showLoginModal() {
-    document.getElementById('loginModal').classList.add('active');
+    const modal = document.getElementById('loginModal');
+    modal.classList.add('active');
+    modal.querySelector('.modal-content').classList.add('animate__zoomIn');
 }
 
 function closeLoginModal() {
-    document.getElementById('loginModal').classList.remove('active');
+    const modal = document.getElementById('loginModal');
+    modal.classList.remove('active');
 }
 
 function showRegisterModal() {
-    document.getElementById('registerModal').classList.add('active');
+    const modal = document.getElementById('registerModal');
+    modal.classList.add('active');
+    modal.querySelector('.modal-content').classList.add('animate__zoomIn');
 }
 
 function closeRegisterModal() {
     document.getElementById('registerModal').classList.remove('active');
+}
+
+function showEmailVerificationModal(email) {
+    document.getElementById('emailVerificationModal').classList.add('active');
+    // Here you would send verification code to email via backend
+}
+
+function closeEmailVerificationModal() {
+    document.getElementById('emailVerificationModal').classList.remove('active');
 }
 
 function showForgotPassword() {
@@ -531,19 +833,63 @@ function closeForgotPassword() {
     document.getElementById('forgotPasswordModal').classList.remove('active');
 }
 
+function showTestimonialModal() {
+    const modal = document.getElementById('testimonialModal');
+    modal.classList.add('active');
+    initializeRatingInput();
+}
+
+function closeTestimonialModal() {
+    document.getElementById('testimonialModal').classList.remove('active');
+}
+
+function initializeRatingInput() {
+    const stars = document.querySelectorAll('.rating-input .star');
+    stars.forEach(star => {
+        star.addEventListener('click', function() {
+            const rating = parseInt(this.getAttribute('data-rating'));
+            updateRating(rating);
+        });
+        
+        star.addEventListener('mouseover', function() {
+            const rating = parseInt(this.getAttribute('data-rating'));
+            highlightStars(rating);
+        });
+    });
+    
+    document.querySelector('.rating-input').addEventListener('mouseleave', function() {
+        const selectedRating = parseInt(document.querySelector('.rating-input').getAttribute('data-selected') || 0);
+        highlightStars(selectedRating);
+    });
+}
+
+function updateRating(rating) {
+    document.querySelector('.rating-input').setAttribute('data-selected', rating);
+    highlightStars(rating);
+}
+
+function highlightStars(rating) {
+    const stars = document.querySelectorAll('.rating-input .star');
+    stars.forEach((star, index) => {
+        if (index < rating) {
+            star.style.color = '#F59E0B';
+        } else {
+            star.style.color = '#D1D5DB';
+        }
+    });
+}
+
 function scrollToMenu() {
     document.getElementById('menu').scrollIntoView({ behavior: 'smooth' });
 }
 
 // Page Navigation
 function showPage(pageId) {
-    // Hide all pages
     document.querySelectorAll('.page').forEach(page => {
         page.classList.remove('active');
         page.style.display = 'none';
     });
 
-    // Show the requested page
     const page = document.getElementById(pageId);
     if (page) {
         page.classList.add('active');
@@ -552,10 +898,13 @@ function showPage(pageId) {
 }
 
 // Authentication Functions
-function handleLogin(event) {
+async function handleLogin(event) {
     event.preventDefault();
+    const spinner = document.getElementById('loginSpinner');
     const email = document.getElementById('loginEmail').value;
     const password = document.getElementById('loginPassword').value;
+
+    if (spinner) spinner.style.display = 'inline-block';
 
     // Admin login
     if (email === adminCredentials.username && password === adminCredentials.password) {
@@ -564,8 +913,9 @@ function handleLogin(event) {
         closeLoginModal();
         showPage('adminDashboard');
         loadAdminDashboard();
-        logActivity('admin', 'Admin Système', 'Connexion administrateur');
+        addNotification('admin', 'Connexion administrateur', 'Connexion administrateur réussie', 'info');
         showNotification('Connexion administrateur réussie', 'success');
+        if (spinner) spinner.style.display = 'none';
         return;
     }
 
@@ -576,72 +926,132 @@ function handleLogin(event) {
         closeLoginModal();
         showPage('agentDashboard');
         loadAgentDashboard();
-        logActivity('agent', 'Agent A237', 'Connexion agent');
+        addNotification('agent', 'Connexion agent', 'Connexion agent réussie', 'info');
         showNotification('Connexion agent réussie', 'success');
+        if (spinner) spinner.style.display = 'none';
         return;
     }
 
-    // Regular user login
-    const foundUser = users.find(u => u.email === email);
-    if (foundUser && password) {
-        currentUser = foundUser;
-        currentUserType = 'user';
-        closeLoginModal();
-        updateUserInfo();
-        showPage('userDashboard');
-        loadUserDashboard();
-        logActivity(foundUser.id, `${foundUser.firstName} ${foundUser.lastName}`, 'Connexion utilisateur');
-        showNotification('Connexion réussie', 'success');
-        return;
-    }
-
-    showNotification('Identifiants invalides', 'error');
+    // Regular user login - simulate API call
+    setTimeout(() => {
+        const foundUser = users.find(u => u.email === email && u.verified);
+        if (foundUser && password) {
+            currentUser = foundUser;
+            currentUserType = 'user';
+            closeLoginModal();
+            updateUserInfo();
+            showPage('userDashboard');
+            loadUserDashboard();
+            addNotification('admin', 'Connexion utilisateur', `${foundUser.firstName} ${foundUser.lastName} s'est connecté`, 'info');
+            showNotification('Connexion réussie', 'success');
+        } else if (foundUser && !foundUser.verified) {
+            showNotification('Compte non vérifié. Vérifiez votre email.', 'warning');
+        } else {
+            showNotification('Identifiants invalides', 'error');
+        }
+        if (spinner) spinner.style.display = 'none';
+    }, 1500);
 }
 
-function handleRegister(event) {
+async function handleRegister(event) {
     event.preventDefault();
+    const spinner = document.getElementById('registerSpinner');
     const firstName = document.getElementById('firstName').value;
     const lastName = document.getElementById('lastName').value;
     const email = document.getElementById('registerEmail').value;
     const password = document.getElementById('registerPassword').value;
     const status = document.getElementById('userStatus').value;
     
-    if (firstName && lastName && email && password && status) {
-        const newUser = {
-            id: users.length + 1,
-            firstName: firstName,
-            lastName: lastName,
-            email: email,
-            status: status,
-            joinDate: new Date().toLocaleDateString('fr-FR')
-        };
-        
-        users.push(newUser);
-        currentUser = newUser;
-        currentUserType = 'user';
-        
-        closeRegisterModal();
-        updateUserInfo();
-        showPage('userDashboard');
-        loadUserDashboard();
-        logActivity(newUser.id, `${newUser.firstName} ${newUser.lastName}`, 'Inscription nouvel utilisateur');
-        showNotification('Inscription réussie', 'success');
+    if (spinner) spinner.style.display = 'inline-block';
+    
+    // Check if email already exists
+    const existingUser = users.find(u => u.email === email);
+    if (existingUser) {
+        showNotification('Cette adresse email est déjà utilisée', 'error');
+        if (spinner) spinner.style.display = 'none';
+        return;
     }
+    
+    // Simulate API call
+    setTimeout(() => {
+        if (firstName && lastName && email && password && status) {
+            const newUser = {
+                id: users.length + 1,
+                firstName: firstName,
+                lastName: lastName,
+                email: email,
+                status: status,
+                verified: false,
+                joinDate: new Date().toLocaleDateString('fr-FR')
+            };
+            
+            users.push(newUser);
+            
+            closeRegisterModal();
+            showEmailVerificationModal(email);
+            
+            addNotification('all', 'Nouvelle inscription', `${firstName} ${lastName} s'est inscrit`, 'info');
+            showNotification('Inscription réussie! Vérifiez votre email.', 'success');
+        }
+        if (spinner) spinner.style.display = 'none';
+    }, 1500);
 }
 
-function handleForgotPassword(event) {
+async function handleEmailVerification(event) {
     event.preventDefault();
+    const spinner = document.getElementById('verificationSpinner');
+    const code = document.getElementById('verificationCode').value;
+    
+    if (spinner) spinner.style.display = 'inline-block';
+    
+    // Simulate verification
+    setTimeout(() => {
+        if (code && code.length === 6) {
+            // Mark user as verified
+            const lastUser = users[users.length - 1];
+            if (lastUser) {
+                lastUser.verified = true;
+                currentUser = lastUser;
+                currentUserType = 'user';
+                
+                closeEmailVerificationModal();
+                updateUserInfo();
+                showPage('userDashboard');
+                loadUserDashboard();
+                
+                showNotification('Email vérifié avec succès!', 'success');
+            }
+        } else {
+            showNotification('Code de vérification invalide', 'error');
+        }
+        if (spinner) spinner.style.display = 'none';
+    }, 1000);
+}
+
+function resendVerificationCode() {
+    showNotification('Code de vérification renvoyé!', 'info');
+}
+
+async function handleForgotPassword(event) {
+    event.preventDefault();
+    const spinner = document.getElementById('forgotSpinner');
     const email = document.getElementById('forgotEmail').value;
     
-    if (email) {
-        showNotification(`Instructions envoyées à ${email}`, 'success');
-        closeForgotPassword();
-    }
+    if (spinner) spinner.style.display = 'inline-block';
+    
+    // Simulate API call
+    setTimeout(() => {
+        if (email) {
+            showNotification(`Instructions envoyées à ${email}`, 'success');
+            closeForgotPassword();
+        }
+        if (spinner) spinner.style.display = 'none';
+    }, 1000);
 }
 
 function logout() {
     if (currentUser) {
-        logActivity(currentUser.id, `${currentUser.firstName} ${currentUser.lastName}`, 'Déconnexion');
+        addNotification('admin', 'Déconnexion', `${currentUser.firstName} ${currentUser.lastName} s'est déconnecté`, 'info');
     }
     currentUser = null;
     currentUserType = null;
@@ -682,10 +1092,10 @@ function loadUserDashboard() {
     updateUserStats();
     loadUserNotifications();
     loadUserReservations();
+    updateNotificationCount('userNotificationCount', 'user');
 }
 
 function loadAdminDashboard() {
-    // Show dashboard switcher only for admin
     const dashboardSwitcher = document.getElementById('dashboardSwitcher');
     if (dashboardSwitcher) {
         dashboardSwitcher.style.display = 'flex';
@@ -695,16 +1105,28 @@ function loadAdminDashboard() {
     loadAdminUsers();
     loadAdminOrders();
     loadAdminAgents();
+    loadAdminReservations();
     loadActivities();
     loadReviews();
     loadMessages();
+    loadTestimonials();
+    loadPayments();
     initializeCharts();
+    updateNotificationCount('adminNotificationCount', 'admin');
+    loadAgentPermissions();
 }
 
 function loadAgentDashboard() {
     loadAgentStats();
+    loadAgentUsers();
     loadAgentOrders();
+    loadAgentReservations();
+    loadAgentActivities();
+    loadAgentReviews();
+    loadAgentTestimonials();
+    loadAgentPayments();
     initializeAgentCharts();
+    updateNotificationCount('agentNotificationCount', 'agent');
 }
 
 function updateUserStats() {
@@ -718,14 +1140,13 @@ function updateUserStats() {
     if (totalSpentEl) totalSpentEl.textContent = totalSpent.toLocaleString();
 }
 
-// Dashboard Switching (Admin only)
+// Dashboard Switching
 function switchDashboard(dashboardType) {
-    if (currentUserType !== 'admin') {
+    if (currentUserType !== 'admin' && dashboardType === 'admin') {
         showNotification('Accès refusé', 'error');
         return;
     }
 
-    // Update active button
     document.querySelectorAll('.dashboard-switch-btn').forEach(btn => {
         btn.classList.remove('active');
     });
@@ -754,15 +1175,18 @@ function showUserContent(contentId) {
     document.querySelectorAll('#userDashboard .content').forEach(content => {
         content.classList.remove('active');
     });
-    document.getElementById(contentId).classList.add('active');
-    
-    // Load content-specific data
-    if (contentId === 'historiqueContent') {
-        loadUserHistory();
-    } else if (contentId === 'notificationsContent') {
-        loadUserNotifications();
-    } else if (contentId === 'reservationContent') {
-        loadUserReservations();
+    const targetContent = document.getElementById(contentId);
+    if (targetContent) {
+        targetContent.classList.add('active');
+        
+        // Load content-specific data
+        if (contentId === 'historiqueContent') {
+            loadUserHistory();
+        } else if (contentId === 'notificationsContent') {
+            loadUserNotifications();
+        } else if (contentId === 'reservationContent') {
+            loadUserReservations();
+        }
     }
 }
 
@@ -770,15 +1194,24 @@ function showAdminContent(contentId) {
     document.querySelectorAll('#adminDashboard .content').forEach(content => {
         content.classList.remove('active');
     });
-    document.getElementById(contentId).classList.add('active');
-    
-    // Load content-specific data
-    if (contentId === 'adminActivitiesContent') {
-        loadActivities();
-    } else if (contentId === 'adminReviewsContent') {
-        loadReviews();
-    } else if (contentId === 'adminMessagesContent') {
-        loadMessages();
+    const targetContent = document.getElementById(contentId);
+    if (targetContent) {
+        targetContent.classList.add('active');
+        
+        // Load content-specific data
+        if (contentId === 'adminActivitiesContent') {
+            loadActivities();
+        } else if (contentId === 'adminReviewsContent') {
+            loadReviews();
+        } else if (contentId === 'adminMessagesContent') {
+            loadMessages();
+        } else if (contentId === 'adminTestimonialsContent') {
+            loadTestimonials();
+        } else if (contentId === 'adminPaymentsContent') {
+            loadPayments();
+        } else if (contentId === 'adminNotificationsContent') {
+            loadAdminNotifications();
+        }
     }
 }
 
@@ -786,11 +1219,28 @@ function showAgentContent(contentId) {
     document.querySelectorAll('#agentDashboard .content').forEach(content => {
         content.classList.remove('active');
     });
-    document.getElementById(contentId).classList.add('active');
-    
-    // Load content-specific data
-    if (contentId === 'agentStatsContent') {
-        initializeAgentCharts();
+    const targetContent = document.getElementById(contentId);
+    if (targetContent) {
+        targetContent.classList.add('active');
+        
+        // Load content-specific data
+        if (contentId === 'agentStatsContent') {
+            initializeAgentCharts();
+        } else if (contentId === 'agentUsersContent') {
+            loadAgentUsers();
+        } else if (contentId === 'agentActivitiesContent') {
+            loadAgentActivities();
+        } else if (contentId === 'agentReviewsContent') {
+            loadAgentReviews();
+        } else if (contentId === 'agentTestimonialsContent') {
+            loadAgentTestimonials();
+        } else if (contentId === 'agentPaymentsContent') {
+            loadAgentPayments();
+        } else if (contentId === 'agentNotificationsContent') {
+            loadAgentNotifications();
+        } else if (contentId === 'agentReservationsContent') {
+            loadAgentReservations();
+        }
     }
 }
 
@@ -836,8 +1286,9 @@ function loadMenuForDay(day) {
     const dayData = menuData[day];
     if (!dayData) return;
     
-    loadMenuSection('midiMenu', dayData.midi);
-    loadMenuSection('soirMenu', dayData.soir);
+    loadMenuSection('matinMenu', dayData.matin || []);
+    loadMenuSection('soirMenu', dayData.soir || []);
+    loadMenuSection('boissonsMenu', dayData.boissons || []);
 }
 
 function loadMenuSection(containerId, items) {
@@ -877,6 +1328,7 @@ function createFoodCard(item) {
                     Ajouter au panier
                 </button>
                 <button class="reserve-btn" onclick="showReservationModal('${item.id}', '${item.name}', ${item.price})" style="flex: 1;">
+                    <i class="fas fa-calendar"></i>
                     Réserver
                 </button>
                 <button class="review-btn" onclick="showReviewModal('${item.name}')" style="flex: 1;">
@@ -907,7 +1359,7 @@ function addToCart(itemId, itemName, itemPrice) {
     
     updateCartDisplay();
     if (currentUser) {
-        logActivity(currentUser.id, `${currentUser.firstName} ${currentUser.lastName}`, `Ajout au panier: ${itemName}`);
+        addNotification('admin', 'Panier', `${currentUser.firstName} ${currentUser.lastName} a ajouté ${itemName} au panier`, 'info');
     }
     showNotification('Plat ajouté au panier!', 'success');
 }
@@ -915,7 +1367,7 @@ function addToCart(itemId, itemName, itemPrice) {
 function removeFromCart(itemId) {
     const item = cart.find(item => item.id === itemId);
     if (item && currentUser) {
-        logActivity(currentUser.id, `${currentUser.firstName} ${currentUser.lastName}`, `Suppression du panier: ${item.name}`);
+        addNotification('admin', 'Panier', `${currentUser.firstName} ${currentUser.lastName} a retiré ${item.name} du panier`, 'info');
     }
     cart = cart.filter(item => item.id !== itemId);
     updateCartDisplay();
@@ -980,17 +1432,19 @@ function proceedToCheckout() {
     if (cart.length === 0) return;
     
     const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-    
-    // Show payment modal
     showPaymentModal(totalPrice);
 }
 
 // Payment Functions
 function showPaymentModal(amount) {
     const modal = document.getElementById('paymentModal');
-    modal.classList.add('active');
+    const paymentAmount = document.getElementById('paymentAmount');
     
-    // Store amount for payment processing
+    if (paymentAmount) {
+        paymentAmount.textContent = `${amount.toLocaleString()} FCFA`;
+    }
+    
+    modal.classList.add('active');
     window.currentPaymentAmount = amount;
 }
 
@@ -1044,8 +1498,21 @@ function processPayment(method) {
     
     const totalPrice = window.currentPaymentAmount;
     
-    // Simulate payment processing
+    showNotification('Traitement du paiement en cours...', 'info');
+    
     setTimeout(() => {
+        // Add payment record
+        const payment = {
+            id: payments.length + 1,
+            userId: currentUser?.id || 1,
+            userName: currentUser ? `${currentUser.firstName} ${currentUser.lastName}` : 'Utilisateur',
+            amount: totalPrice,
+            method: method,
+            status: 'pending',
+            date: new Date().toISOString().slice(0, 16).replace('T', ' ')
+        };
+        payments.push(payment);
+        
         // Add orders
         cart.forEach(item => {
             orders.push({
@@ -1062,7 +1529,7 @@ function processPayment(method) {
         });
         
         if (currentUser) {
-            logActivity(currentUser.id, `${currentUser.firstName} ${currentUser.lastName}`, `Paiement effectué: ${totalPrice.toLocaleString()} FCFA via ${method}`);
+            addNotification('all', 'Nouveau paiement', `${currentUser.firstName} ${currentUser.lastName} a effectué un paiement de ${totalPrice.toLocaleString()} FCFA`, 'success');
         }
         
         cart = [];
@@ -1073,31 +1540,41 @@ function processPayment(method) {
         showUserContent('historiqueContent');
         loadUserHistory();
     }, 2000);
-    
-    showNotification('Traitement du paiement en cours...', 'info');
 }
 
 // Handle mobile money form submission
-function handleMobileMoneyPayment(event) {
+async function handleMobileMoneyPayment(event) {
     event.preventDefault();
+    const spinner = event.target.querySelector('.fa-spinner');
     const phone = document.getElementById('mobileNumber').value;
     
-    if (phone) {
-        closeMobileMoneyModal();
-        processPayment(window.currentPaymentProvider);
-    }
+    if (spinner) spinner.style.display = 'inline-block';
+    
+    setTimeout(() => {
+        if (phone) {
+            closeMobileMoneyModal();
+            processPayment(window.currentPaymentProvider);
+        }
+        if (spinner) spinner.style.display = 'none';
+    }, 1000);
 }
 
 // Handle bank transfer form submission
-function handleBankPayment(event) {
+async function handleBankPayment(event) {
     event.preventDefault();
+    const spinner = event.target.querySelector('.fa-spinner');
     const accountName = document.getElementById('accountName').value;
     const accountNumber = document.getElementById('accountNumber').value;
     
-    if (accountName && accountNumber) {
-        closeBankModal();
-        processPayment(window.currentPaymentProvider);
-    }
+    if (spinner) spinner.style.display = 'inline-block';
+    
+    setTimeout(() => {
+        if (accountName && accountNumber) {
+            closeBankModal();
+            processPayment(window.currentPaymentProvider);
+        }
+        if (spinner) spinner.style.display = 'none';
+    }, 1000);
 }
 
 // Reservation Functions
@@ -1105,35 +1582,82 @@ function showReservationModal(itemId, itemName, itemPrice) {
     const modal = document.getElementById('reservationModal');
     const dishName = document.getElementById('reservationDishName');
     const price = document.getElementById('reservationPrice');
-    const screenshotInput = document.getElementById('paymentScreenshot');
-    screenshotInput.parentElement.style.display = 'none'; // Hide screenshot input initially
-
+    const total = document.getElementById('reservationTotal');
+    
+    // Set minimum date to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('reservationDate').min = today;
+    
     dishName.textContent = `Plat: ${itemName}`;
-    price.textContent = `Prix: ${itemPrice.toLocaleString()} FCFA`;
+    price.textContent = `Prix unitaire: ${itemPrice.toLocaleString()} FCFA`;
+    total.textContent = `Total: ${(itemPrice * currentReservationQuantity).toLocaleString()} FCFA`;
 
     if (currentUser) {
         document.getElementById('reservationName').value = `${currentUser.firstName} ${currentUser.lastName}`;
         document.getElementById('reservationEmail').value = currentUser.email;
     }
 
+    // Reset quantity
+    currentReservationQuantity = 1;
+    document.getElementById('reservationQuantity').textContent = currentReservationQuantity;
+
     window.currentReservationItem = { id: itemId, name: itemName, price: itemPrice };
     modal.classList.add('active');
 }
 
-// Add a "Payer" button in the reservation modal HTML
-// After payment, show screenshot input
-function handleReservationPayment() {
-    // Simulate payment
-    showNotification('Paiement effectué, veuillez télécharger la capture d\'écran.', 'success');
-    document.getElementById('paymentScreenshot').parentElement.style.display = 'block';
-}
-
 function closeReservationModal() {
     document.getElementById('reservationModal').classList.remove('active');
+    // Reset form
+    document.getElementById('reservationForm').reset();
+    document.getElementById('reservationPaymentSection').style.display = 'none';
+    document.getElementById('screenshotSection').style.display = 'none';
+    document.getElementById('payReservationBtn').style.display = 'inline-block';
+    document.getElementById('confirmReservationBtn').style.display = 'none';
+    currentReservationQuantity = 1;
 }
 
-function handleReservation(event) {
+function updateReservationQuantity(change) {
+    currentReservationQuantity = Math.max(1, currentReservationQuantity + change);
+    document.getElementById('reservationQuantity').textContent = currentReservationQuantity;
+    
+    if (window.currentReservationItem) {
+        const total = document.getElementById('reservationTotal');
+        total.textContent = `Total: ${(window.currentReservationItem.price * currentReservationQuantity).toLocaleString()} FCFA`;
+    }
+}
+
+function payForReservation() {
+    const totalAmount = window.currentReservationItem.price * currentReservationQuantity;
+    
+    // Hide pay button, show payment section
+    document.getElementById('payReservationBtn').style.display = 'none';
+    document.getElementById('reservationPaymentSection').style.display = 'block';
+    
+    // Store amount for payment
+    window.currentPaymentAmount = totalAmount;
+}
+
+function showPaymentForReservation() {
+    const totalAmount = window.currentReservationItem.price * currentReservationQuantity;
+    window.currentPaymentAmount = totalAmount;
+    
+    // Simulate payment process
+    showNotification('Redirection vers le paiement...', 'info');
+    
+    setTimeout(() => {
+        // Simulate successful payment
+        showNotification('Paiement effectué avec succès!', 'success');
+        
+        // Show screenshot upload section
+        document.getElementById('reservationPaymentSection').style.display = 'none';
+        document.getElementById('screenshotSection').style.display = 'block';
+        document.getElementById('confirmReservationBtn').style.display = 'inline-block';
+    }, 2000);
+}
+
+async function handleReservation(event) {
     event.preventDefault();
+    const spinner = event.target.querySelector('.fa-spinner');
     
     const name = document.getElementById('reservationName').value;
     const email = document.getElementById('reservationEmail').value;
@@ -1142,37 +1666,57 @@ function handleReservation(event) {
     const message = document.getElementById('reservationMessage').value;
     const screenshot = document.getElementById('paymentScreenshot').files[0];
     
-    if (name && email && date && time && screenshot) {
-        const reservation = {
-            id: reservations.length + 1,
-            userId: currentUser?.id,
-            userName: name,
-            email: email,
-            dishName: window.currentReservationItem.name,
-            dishPrice: window.currentReservationItem.price,
-            date: date,
-            time: time,
-            message: message,
-            screenshot: screenshot.name,
-            status: 'pending',
-            createdAt: new Date().toISOString()
-        };
-        
-        reservations.push(reservation);
-        
-        if (currentUser) {
-            logActivity(currentUser.id, `${currentUser.firstName} ${currentUser.lastName}`, `Réservation: ${window.currentReservationItem.name} pour le ${date} à ${time}`);
-        }
-        
-        closeReservationModal();
-        showNotification(`Réservation confirmée pour ${window.currentReservationItem.name}!`, 'success');
-        
-        // Clear form
-        document.getElementById('reservationForm').reset();
-        
-        // Load reservations if on reservation page
-        loadUserReservations();
+    if (!screenshot) {
+        showNotification('Veuillez télécharger la capture d\'écran de paiement', 'warning');
+        return;
     }
+    
+    if (spinner) spinner.style.display = 'inline-block';
+    
+    setTimeout(() => {
+        if (name && email && date && time && screenshot) {
+            const reservation = {
+                id: reservations.length + 1,
+                userId: currentUser?.id,
+                userName: name,
+                email: email,
+                dishName: window.currentReservationItem.name,
+                dishPrice: window.currentReservationItem.price,
+                quantity: currentReservationQuantity,
+                totalPrice: window.currentReservationItem.price * currentReservationQuantity,
+                date: date,
+                time: time,
+                message: message,
+                screenshot: screenshot.name,
+                status: 'pending',
+                eaten: false,
+                createdAt: new Date().toISOString()
+            };
+            
+            reservations.push(reservation);
+            
+            // Add payment record
+            payments.push({
+                id: payments.length + 1,
+                userId: currentUser?.id || 1,
+                userName: name,
+                amount: reservation.totalPrice,
+                method: 'Screenshot Upload',
+                status: 'pending',
+                date: new Date().toISOString().slice(0, 16).replace('T', ' ')
+            });
+            
+            if (currentUser) {
+                addNotification('all', 'Nouvelle réservation', `${name} a fait une réservation pour ${window.currentReservationItem.name}`, 'info');
+            }
+            
+            closeReservationModal();
+            showNotification(`Réservation confirmée pour ${window.currentReservationItem.name}! En attente de confirmation.`, 'success');
+            
+            loadUserReservations();
+        }
+        if (spinner) spinner.style.display = 'none';
+    }, 1500);
 }
 
 function loadUserReservations() {
@@ -1200,16 +1744,83 @@ function loadUserReservations() {
                 <div class="reservation-dish">${reservation.dishName}</div>
                 <div class="reservation-status">
                     <span class="status-badge ${reservation.status}">${reservation.status}</span>
+                    ${reservation.eaten ? '<span class="status-badge confirmed">Consommé</span>' : '<span class="status-badge pending">Non consommé</span>'}
                 </div>
             </div>
             <div class="reservation-details">
                 <p><i class="fas fa-calendar"></i> ${reservation.date} à ${reservation.time}</p>
-                <p><i class="fas fa-money-bill"></i> ${reservation.dishPrice.toLocaleString()} FCFA</p>
+                <p><i class="fas fa-sort-numeric-up"></i> Quantité: ${reservation.quantity}</p>
+                <p><i class="fas fa-money-bill"></i> Total: ${reservation.totalPrice.toLocaleString()} FCFA</p>
                 <p><i class="fas fa-user"></i> ${reservation.userName}</p>
                 <p><i class="fas fa-image"></i> Capture: ${reservation.screenshot}</p>
+                ${reservation.message ? `<p><i class="fas fa-comment"></i> ${reservation.message}</p>` : ''}
+            </div>
+            <div class="reservation-actions">
+                ${reservation.status === 'pending' ? `<button class="btn-secondary" onclick="showEditReservationModal(${reservation.id})">
+                    <i class="fas fa-edit"></i> Modifier
+                </button>` : ''}
+                <button class="btn-primary" onclick="exportReservationPDF(${reservation.id})">
+                    <i class="fas fa-file-pdf"></i> Exporter PDF
+                </button>
             </div>
         </div>
     `).join('');
+}
+
+function showEditReservationModal(reservationId) {
+    const reservation = reservations.find(r => r.id === reservationId);
+    if (!reservation) return;
+    
+    const modal = document.getElementById('editReservationModal');
+    
+    document.getElementById('editReservationDate').value = reservation.date;
+    document.getElementById('editReservationTime').value = reservation.time;
+    document.getElementById('editReservationMessage').value = reservation.message || '';
+    
+    currentEditReservationQuantity = reservation.quantity;
+    document.getElementById('editReservationQuantity').textContent = currentEditReservationQuantity;
+    
+    window.currentEditReservationId = reservationId;
+    modal.classList.add('active');
+}
+
+function closeEditReservationModal() {
+    document.getElementById('editReservationModal').classList.remove('active');
+    currentEditReservationQuantity = 1;
+}
+
+function updateEditReservationQuantity(change) {
+    currentEditReservationQuantity = Math.max(1, currentEditReservationQuantity + change);
+    document.getElementById('editReservationQuantity').textContent = currentEditReservationQuantity;
+}
+
+async function handleEditReservation(event) {
+    event.preventDefault();
+    const spinner = event.target.querySelector('.fa-spinner');
+    
+    const date = document.getElementById('editReservationDate').value;
+    const time = document.getElementById('editReservationTime').value;
+    const message = document.getElementById('editReservationMessage').value;
+    
+    if (spinner) spinner.style.display = 'inline-block';
+    
+    setTimeout(() => {
+        const reservation = reservations.find(r => r.id === window.currentEditReservationId);
+        if (reservation) {
+            reservation.date = date;
+            reservation.time = time;
+            reservation.quantity = currentEditReservationQuantity;
+            reservation.totalPrice = reservation.dishPrice * currentEditReservationQuantity;
+            reservation.message = message;
+            
+            addNotification('all', 'Réservation modifiée', `${reservation.userName} a modifié sa réservation`, 'info');
+            
+            closeEditReservationModal();
+            loadUserReservations();
+            showNotification('Réservation modifiée avec succès!', 'success');
+        }
+        if (spinner) spinner.style.display = 'none';
+    }, 1000);
 }
 
 // Admin Functions
@@ -1243,8 +1854,9 @@ function loadAdminUsers() {
             <td>${user.email}</td>
             <td><span class="status-badge confirmed">${user.status}</span></td>
             <td>${user.joinDate}</td>
+            <td><span class="status-badge ${user.verified ? 'confirmed' : 'pending'}">${user.verified ? 'Vérifié' : 'Non vérifié'}</span></td>
             <td>
-                <button class="action-btn edit" onclick="editUser(${user.id})" title="Modifier">
+                <button class="action-btn edit" onclick="showEditUserModal(${user.id})" title="Modifier">
                     <i class="fas fa-edit"></i>
                 </button>
                 <button class="action-btn delete" onclick="deleteUser(${user.id})" title="Supprimer">
@@ -1288,6 +1900,9 @@ function loadAdminAgents() {
                 <h3>${agent.firstName} ${agent.lastName}</h3>
                 <p>${agent.email}</p>
                 <div class="agent-code">${agent.code}</div>
+                <div class="agent-status">
+                    <span class="status-badge ${agent.status}">${agent.status}</span>
+                </div>
             </div>
             <div class="agent-actions">
                 <button class="btn-secondary" onclick="editAgent(${agent.id})">
@@ -1301,6 +1916,31 @@ function loadAdminAgents() {
     `).join('');
 }
 
+function loadAdminReservations() {
+    const tbody = document.getElementById('adminReservationsTableBody');
+    if (!tbody) return;
+    
+    tbody.innerHTML = reservations.map(reservation => `
+        <tr>
+            <td>${reservation.id}</td>
+            <td>${reservation.userName}</td>
+            <td>${reservation.dishName}</td>
+            <td>${reservation.quantity}</td>
+            <td>${reservation.date} ${reservation.time}</td>
+            <td>${reservation.totalPrice.toLocaleString()} FCFA</td>
+            <td><span class="status-badge ${reservation.status}">${reservation.status}</span></td>
+            <td>
+                <button class="action-btn edit" onclick="updateReservationStatus(${reservation.id})" title="Changer statut">
+                    <i class="fas fa-edit"></i>
+                </button>
+                <button class="action-btn ${reservation.eaten ? 'confirmed' : 'pending'}" onclick="toggleReservationEaten(${reservation.id})" title="Marquer comme ${reservation.eaten ? 'non consommé' : 'consommé'}">
+                    <i class="fas fa-${reservation.eaten ? 'times' : 'check'}"></i>
+                </button>
+            </td>
+        </tr>
+    `).join('');
+}
+
 // Agent Management
 function showCreateAgentModal() {
     document.getElementById('createAgentModal').classList.add('active');
@@ -1310,8 +1950,9 @@ function closeCreateAgentModal() {
     document.getElementById('createAgentModal').classList.remove('active');
 }
 
-function handleCreateAgent(event) {
+async function handleCreateAgent(event) {
     event.preventDefault();
+    const spinner = event.target.querySelector('.fa-spinner');
     
     const firstName = document.getElementById('agentFirstName').value;
     const lastName = document.getElementById('agentLastName').value;
@@ -1319,40 +1960,210 @@ function handleCreateAgent(event) {
     const password = document.getElementById('agentPassword').value;
     const code = document.getElementById('agentCode').value;
     
-    if (firstName && lastName && email && password && code) {
-        const newAgent = {
-            id: agents.length + 1,
-            firstName: firstName,
-            lastName: lastName,
-            email: email,
-            password: password,
-            code: code,
-            status: 'active',
-            createdDate: new Date().toLocaleDateString('fr-FR')
-        };
+    if (spinner) spinner.style.display = 'inline-block';
+    
+    setTimeout(() => {
+        if (firstName && lastName && email && password && code) {
+            const newAgent = {
+                id: agents.length + 1,
+                firstName: firstName,
+                lastName: lastName,
+                email: email,
+                password: password,
+                code: code,
+                status: 'active',
+                createdDate: new Date().toLocaleDateString('fr-FR')
+            };
+            
+            agents.push(newAgent);
+            closeCreateAgentModal();
+            loadAdminAgents();
+            loadAdminStats();
+            
+            addNotification('admin', 'Nouvel agent', `Agent ${firstName} ${lastName} (${code}) créé`, 'success');
+            showNotification(`Agent ${firstName} ${lastName} créé avec succès!`, 'success');
+            
+            document.getElementById('createAgentForm').reset();
+        }
+        if (spinner) spinner.style.display = 'none';
+    }, 1000);
+}
+
+// User Management
+function showCreateUserModal() {
+    if (currentUserType === 'agent' && !agentPermissions.canCreateUser) {
+        showNotification('Permission refusée pour créer des utilisateurs', 'error');
+        return;
+    }
+    document.getElementById('createUserModal').classList.add('active');
+}
+
+function closeCreateUserModal() {
+    document.getElementById('createUserModal').classList.remove('active');
+}
+
+async function handleCreateUser(event) {
+    event.preventDefault();
+    const spinner = event.target.querySelector('.fa-spinner');
+    
+    const firstName = document.getElementById('newUserFirstName').value;
+    const lastName = document.getElementById('newUserLastName').value;
+    const email = document.getElementById('newUserEmail').value;
+    const password = document.getElementById('newUserPassword').value;
+    const status = document.getElementById('newUserStatus').value;
+    
+    if (spinner) spinner.style.display = 'inline-block';
+    
+    // Check if email already exists
+    const existingUser = users.find(u => u.email === email);
+    if (existingUser) {
+        showNotification('Cette adresse email est déjà utilisée', 'error');
+        if (spinner) spinner.style.display = 'none';
+        return;
+    }
+    
+    setTimeout(() => {
+        if (firstName && lastName && email && password && status) {
+            const newUser = {
+                id: users.length + 1,
+                firstName: firstName,
+                lastName: lastName,
+                email: email,
+                status: status,
+                verified: true, // Admin/Agent created users are pre-verified
+                joinDate: new Date().toLocaleDateString('fr-FR')
+            };
+            
+            users.push(newUser);
+            closeCreateUserModal();
+            
+            if (currentUserType === 'admin') {
+                loadAdminUsers();
+                loadAdminStats();
+            } else {
+                loadAgentUsers();
+            }
+            
+            addNotification('all', 'Nouvel utilisateur', `${firstName} ${lastName} a été créé par ${currentUserType === 'admin' ? 'admin' : 'agent'}`, 'info');
+            showNotification(`Utilisateur ${firstName} ${lastName} créé avec succès!`, 'success');
+            
+            document.getElementById('createUserForm').reset();
+        }
+        if (spinner) spinner.style.display = 'none';
+    }, 1000);
+}
+
+function showEditUserModal(userId) {
+    if (currentUserType === 'agent' && !agentPermissions.canEditUser) {
+        showNotification('Permission refusée pour modifier des utilisateurs', 'error');
+        return;
+    }
+    
+    const user = users.find(u => u.id === userId);
+    if (!user) return;
+    
+    document.getElementById('editUserFirstName').value = user.firstName;
+    document.getElementById('editUserLastName').value = user.lastName;
+    document.getElementById('editUserEmail').value = user.email;
+    document.getElementById('editUserStatus').value = user.status;
+    
+    window.currentEditUserId = userId;
+    document.getElementById('editUserModal').classList.add('active');
+}
+
+function closeEditUserModal() {
+    document.getElementById('editUserModal').classList.remove('active');
+}
+
+async function handleEditUser(event) {
+    event.preventDefault();
+    const spinner = event.target.querySelector('.fa-spinner');
+    
+    const firstName = document.getElementById('editUserFirstName').value;
+    const lastName = document.getElementById('editUserLastName').value;
+    const email = document.getElementById('editUserEmail').value;
+    const status = document.getElementById('editUserStatus').value;
+    
+    if (spinner) spinner.style.display = 'inline-block';
+    
+    setTimeout(() => {
+        const user = users.find(u => u.id === window.currentEditUserId);
+        if (user) {
+            user.firstName = firstName;
+            user.lastName = lastName;
+            user.email = email;
+            user.status = status;
+            
+            closeEditUserModal();
+            
+            if (currentUserType === 'admin') {
+                loadAdminUsers();
+            } else {
+                loadAgentUsers();
+            }
+            
+            addNotification('all', 'Utilisateur modifié', `${firstName} ${lastName} a été modifié`, 'info');
+            showNotification('Utilisateur modifié avec succès!', 'success');
+        }
+        if (spinner) spinner.style.display = 'none';
+    }, 1000);
+}
+
+function deleteUser(userId) {
+    if (currentUserType === 'agent' && !agentPermissions.canDeleteUser) {
+        showNotification('Permission refusée pour supprimer des utilisateurs', 'error');
+        return;
+    }
+    
+    const user = users.find(u => u.id === userId);
+    if (user && confirm(`Voulez-vous vraiment supprimer l'utilisateur ${user.firstName} ${user.lastName}?`)) {
+        users = users.filter(u => u.id !== userId);
         
-        agents.push(newAgent);
-        closeCreateAgentModal();
-        loadAdminAgents();
-        loadAdminStats();
+        if (currentUserType === 'admin') {
+            loadAdminUsers();
+            loadAdminStats();
+        } else {
+            loadAgentUsers();
+        }
         
-        logActivity('admin', 'Admin Système', `Création d'agent: ${firstName} ${lastName} (${code})`);
-        showNotification(`Agent ${firstName} ${lastName} créé avec succès!`, 'success');
-        
-        // Clear form
-        document.getElementById('createAgentForm').reset();
+        addNotification('all', 'Utilisateur supprimé', `${user.firstName} ${user.lastName} a été supprimé`, 'warning');
+        showNotification('Utilisateur supprimé', 'success');
     }
 }
 
 // Activity Logging
-function logActivity(userId, userName, action) {
-    activities.push({
-        id: activities.length + 1,
-        userId: userId,
-        userName: userName,
-        action: action,
-        timestamp: new Date().toLocaleString('fr-FR')
+function addNotification(targetUserId, title, message, type) {
+    notifications.push({
+        id: notifications.length + 1,
+        userId: targetUserId,
+        title: title,
+        message: message,
+        type: type,
+        timestamp: new Date().toLocaleString('fr-FR'),
+        read: false
     });
+    
+    // Update notification counts
+    updateNotificationCount('adminNotificationCount', 'admin');
+    updateNotificationCount('agentNotificationCount', 'agent');
+    updateNotificationCount('userNotificationCount', 'user');
+}
+
+function updateNotificationCount(elementId, userType) {
+    const element = document.getElementById(elementId);
+    if (!element) return;
+    
+    let count = 0;
+    if (userType === 'admin') {
+        count = notifications.filter(n => (n.userId === 'admin' || n.userId === 'all') && !n.read).length;
+    } else if (userType === 'agent') {
+        count = notifications.filter(n => (n.userId === 'agent' || n.userId === 'all') && !n.read).length;
+    } else if (userType === 'user' && currentUser) {
+        count = notifications.filter(n => (n.userId === currentUser.id || n.userId === 'all') && !n.read).length;
+    }
+    
+    element.textContent = count;
+    element.style.display = count > 0 ? 'flex' : 'none';
 }
 
 function loadActivities() {
@@ -1360,6 +2171,17 @@ function loadActivities() {
     if (!container) return;
     
     const recentActivities = activities.slice(-20).reverse();
+    
+    if (recentActivities.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-chart-line"></i>
+                <h3>Aucune activité</h3>
+                <p>Aucune activité récente à afficher</p>
+            </div>
+        `;
+        return;
+    }
     
     container.innerHTML = recentActivities.map(activity => `
         <div class="activity-item">
@@ -1376,6 +2198,17 @@ function loadReviews() {
     const container = document.getElementById('reviewsList');
     if (!container) return;
     
+    if (reviews.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-star"></i>
+                <h3>Aucun avis</h3>
+                <p>Aucun avis n'a été laissé pour le moment</p>
+            </div>
+        `;
+        return;
+    }
+    
     container.innerHTML = reviews.map(review => `
         <div class="review-item">
             <div class="review-meta">
@@ -1386,6 +2219,13 @@ function loadReviews() {
                 <p><strong>${review.dishName}</strong></p>
                 <p>${review.comment}</p>
                 <div class="review-rating">${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)}</div>
+                ${review.reply ? `<div class="review-reply"><strong>Réponse:</strong> ${review.reply}</div>` : ''}
+            </div>
+            <div class="review-actions">
+                <button class="btn-secondary" onclick="showReplyToReviewModal(${review.id})">
+                    <i class="fas fa-reply"></i>
+                    Répondre
+                </button>
             </div>
         </div>
     `).join('');
@@ -1394,6 +2234,17 @@ function loadReviews() {
 function loadMessages() {
     const container = document.getElementById('messagesList');
     if (!container) return;
+    
+    if (messages.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-envelope"></i>
+                <h3>Aucun message</h3>
+                <p>Aucun message n'a été envoyé</p>
+            </div>
+        `;
+        return;
+    }
     
     container.innerHTML = messages.map(message => `
         <div class="message-item">
@@ -1410,21 +2261,93 @@ function loadMessages() {
     `).join('');
 }
 
+function loadTestimonials() {
+    const container = document.getElementById('testimonialsManagementList');
+    if (!container) return;
+    
+    if (testimonials.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-comments"></i>
+                <h3>Aucun témoignage</h3>
+                <p>Aucun témoignage n'a été soumis</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = testimonials.map(testimonial => `
+        <div class="testimonial-management-item">
+            <div class="testimonial-meta">
+                <div class="testimonial-user">${testimonial.name}</div>
+                <div class="testimonial-time">${testimonial.timestamp}</div>
+                <div class="testimonial-status">
+                    <span class="status-badge ${testimonial.status}">${testimonial.status}</span>
+                </div>
+            </div>
+            <div class="testimonial-content">
+                <div class="testimonial-rating">${'★'.repeat(testimonial.rating)}${'☆'.repeat(5 - testimonial.rating)}</div>
+                <p>${testimonial.message}</p>
+                <p class="testimonial-email">${testimonial.email}</p>
+            </div>
+            <div class="testimonial-actions">
+                ${testimonial.status === 'pending' ? `
+                    <button class="btn-primary" onclick="approveTestimonial(${testimonial.id})">
+                        <i class="fas fa-check"></i>
+                        Approuver
+                    </button>
+                    <button class="btn-secondary" onclick="rejectTestimonial(${testimonial.id})">
+                        <i class="fas fa-times"></i>
+                        Rejeter
+                    </button>
+                ` : `
+                    <button class="btn-secondary" onclick="toggleTestimonialStatus(${testimonial.id})">
+                        <i class="fas fa-toggle-${testimonial.status === 'approved' ? 'off' : 'on'}"></i>
+                        ${testimonial.status === 'approved' ? 'Désapprouver' : 'Approuver'}
+                    </button>
+                `}
+            </div>
+        </div>
+    `).join('');
+}
+
+function loadPayments() {
+    const tbody = document.getElementById('paymentsTableBody');
+    if (!tbody) return;
+    
+    tbody.innerHTML = payments.map(payment => `
+        <tr>
+            <td>${payment.id}</td>
+            <td>${payment.userName}</td>
+            <td>${payment.amount.toLocaleString()} FCFA</td>
+            <td>${payment.method}</td>
+            <td><span class="status-badge ${payment.status}">${payment.status}</span></td>
+            <td>${payment.date}</td>
+            <td>
+                <button class="action-btn edit" onclick="updatePaymentStatus(${payment.id})" title="Changer statut">
+                    <i class="fas fa-edit"></i>
+                </button>
+            </td>
+        </tr>
+    `).join('');
+}
+
 // Food Management
 function showAddFoodModal() {
+    if (currentUserType === 'agent' && !agentPermissions.canManageMenu) {
+        showNotification('Permission refusée pour gérer le menu', 'error');
+        return;
+    }
     document.getElementById('addFoodModal').classList.add('active');
 }
 
-// Show Add Food Modal for Agent
-function showAgentAddFoodModal() {
-    document.getElementById('addFoodModal').classList.add('active');
-    // Optionally set a flag to indicate agent is adding food
-    window.isAgentAddingFood = true;
+function closeAddFoodModal() {
+    document.getElementById('addFoodModal').classList.remove('active');
 }
 
-// Handle Add Food for both Admin and Agent
-function handleAddFood(event) {
+async function handleAddFood(event) {
     event.preventDefault();
+    const spinner = event.target.querySelector('.fa-spinner');
 
     const name = document.getElementById('foodName').value;
     const description = document.getElementById('foodDescription').value;
@@ -1434,50 +2357,47 @@ function handleAddFood(event) {
     const period = document.getElementById('foodPeriod').value;
     const imageFile = document.getElementById('foodImage').files[0];
 
-    if (name && description && price && category && day && period && imageFile) {
-        // Simulate image upload (in real app, this would upload to server)
-        const imageUrl = 'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?auto=compress&cs=tinysrgb&w=400';
+    if (spinner) spinner.style.display = 'inline-block';
 
-        const newFood = {
-            id: `new_${Date.now()}`,
-            name: name,
-            description: description,
-            price: price,
-            category: category,
-            rating: 4.0,
-            reviews: 0,
-            image: imageUrl
-        };
+    setTimeout(() => {
+        if (name && description && price && category && day && period && imageFile) {
+            // Simulate image upload
+            const imageUrl = 'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?auto=compress&cs=tinysrgb&w=400';
 
-        // Add to menu data
-        if (!menuData[day]) menuData[day] = { midi: [], soir: [] };
-        if (!menuData[day][period]) menuData[day][period] = [];
-        menuData[day][period].push(newFood);
+            const newFood = {
+                id: `new_${Date.now()}`,
+                name: name,
+                description: description,
+                price: price,
+                category: category,
+                rating: 4.0,
+                reviews: 0,
+                image: imageUrl
+            };
 
-        closeAddFoodModal();
+            // Add to menu data
+            if (!menuData[day]) menuData[day] = { matin: [], soir: [], boissons: [] };
+            if (!menuData[day][period]) menuData[day][period] = [];
+            menuData[day][period].push(newFood);
 
-        // Log activity for admin or agent
-        if (window.isAgentAddingFood && currentUserType === 'agent') {
-            logActivity('agent', 'Agent A237', `Ajout de plat: ${name} (${day} - ${period})`);
-            showNotification(`Plat "${name}" ajouté par l'agent!`, 'success');
-            window.isAgentAddingFood = false;
-        } else {
-            logActivity('admin', 'Admin Système', `Ajout de plat: ${name} (${day} - ${period})`);
+            closeAddFoodModal();
+
+            addNotification('all', 'Nouveau plat', `Nouveau plat ajouté: ${name} (${day} - ${period})`, 'info');
             showNotification(`Plat "${name}" ajouté avec succès!`, 'success');
-        }
 
-        // Clear form
-        document.getElementById('addFoodForm').reset();
+            document.getElementById('addFoodForm').reset();
 
-        // Reload current day if viewing menu
-        const activeDay = document.querySelector('.day-btn.active');
-        if (activeDay) {
-            const currentDay = activeDay.textContent.toLowerCase();
-            if (currentDay === day) {
-                loadMenuForDay(day);
+            // Reload current day if viewing menu
+            const activeDay = document.querySelector('.day-btn.active');
+            if (activeDay) {
+                const currentDay = activeDay.textContent.toLowerCase();
+                if (currentDay === day) {
+                    loadMenuForDay(day);
+                }
             }
         }
-    }
+        if (spinner) spinner.style.display = 'none';
+    }, 1000);
 }
 
 // Message Management
@@ -1485,7 +2405,6 @@ function showSendMessageModal() {
     const modal = document.getElementById('sendMessageModal');
     const recipientSelect = document.getElementById('messageRecipient');
     
-    // Populate recipient options
     recipientSelect.innerHTML = '<option value="">Sélectionner un utilisateur</option><option value="all">Tous les utilisateurs</option>';
     users.forEach(user => {
         recipientSelect.innerHTML += `<option value="${user.id}">${user.firstName} ${user.lastName}</option>`;
@@ -1498,34 +2417,142 @@ function closeSendMessageModal() {
     document.getElementById('sendMessageModal').classList.remove('active');
 }
 
-function handleSendMessage(event) {
+async function handleSendMessage(event) {
     event.preventDefault();
+    const spinner = event.target.querySelector('.fa-spinner');
     
     const recipient = document.getElementById('messageRecipient').value;
     const subject = document.getElementById('messageSubject').value;
     const content = document.getElementById('messageContent').value;
     
-    if (recipient && subject && content) {
-        const message = {
-            id: messages.length + 1,
-            from: 'admin',
-            to: recipient,
-            subject: subject,
-            content: content,
-            timestamp: new Date().toLocaleString('fr-FR'),
-            read: false
-        };
-        
-        messages.push(message);
-        closeSendMessageModal();
-        loadMessages();
-        
-        logActivity('admin', 'Admin Système', `Message envoyé: ${subject} à ${recipient === 'all' ? 'tous les utilisateurs' : 'utilisateur ' + recipient}`);
-        showNotification('Message envoyé avec succès!', 'success');
-        
-        // Clear form
-        document.getElementById('sendMessageForm').reset();
+    if (spinner) spinner.style.display = 'inline-block';
+    
+    setTimeout(() => {
+        if (recipient && subject && content) {
+            const message = {
+                id: messages.length + 1,
+                from: currentUserType,
+                to: recipient,
+                subject: subject,
+                content: content,
+                timestamp: new Date().toLocaleString('fr-FR'),
+                read: false
+            };
+            
+            messages.push(message);
+            closeSendMessageModal();
+            loadMessages();
+            
+            addNotification('all', 'Nouveau message', `Message envoyé: ${subject}`, 'info');
+            showNotification('Message envoyé avec succès!', 'success');
+            
+            document.getElementById('sendMessageForm').reset();
+        }
+        if (spinner) spinner.style.display = 'none';
+    }, 1000);
+}
+
+// Testimonial Management
+async function handleTestimonial(event) {
+    event.preventDefault();
+    const spinner = document.getElementById('testimonialSpinner');
+    
+    const name = document.getElementById('testimonialName').value;
+    const email = document.getElementById('testimonialEmail').value;
+    const rating = parseInt(document.querySelector('.rating-input').getAttribute('data-selected') || 0);
+    const message = document.getElementById('testimonialMessage').value;
+    
+    if (!rating) {
+        showNotification('Veuillez sélectionner une note', 'warning');
+        return;
     }
+    
+    if (spinner) spinner.style.display = 'inline-block';
+    
+    setTimeout(() => {
+        if (name && email && rating && message) {
+            const testimonial = {
+                id: testimonials.length + 1,
+                name: name,
+                email: email,
+                rating: rating,
+                message: message,
+                status: 'pending',
+                timestamp: new Date().toLocaleString('fr-FR')
+            };
+            
+            testimonials.push(testimonial);
+            closeTestimonialModal();
+            
+            addNotification('all', 'Nouveau témoignage', `${name} a laissé un témoignage`, 'info');
+            showNotification('Merci pour votre témoignage! Il sera publié après approbation.', 'success');
+            
+            document.getElementById('testimonialForm').reset();
+            document.querySelector('.rating-input').setAttribute('data-selected', '0');
+            highlightStars(0);
+        }
+        if (spinner) spinner.style.display = 'none';
+    }, 1000);
+}
+
+function approveTestimonial(testimonialId) {
+    const testimonial = testimonials.find(t => t.id === testimonialId);
+    if (testimonial) {
+        testimonial.status = 'approved';
+        loadTestimonials();
+        loadLandingPageTestimonials();
+        showNotification('Témoignage approuvé', 'success');
+    }
+}
+
+function rejectTestimonial(testimonialId) {
+    const testimonial = testimonials.find(t => t.id === testimonialId);
+    if (testimonial) {
+        testimonial.status = 'rejected';
+        loadTestimonials();
+        showNotification('Témoignage rejeté', 'info');
+    }
+}
+
+function toggleTestimonialStatus(testimonialId) {
+    const testimonial = testimonials.find(t => t.id === testimonialId);
+    if (testimonial) {
+        testimonial.status = testimonial.status === 'approved' ? 'rejected' : 'approved';
+        loadTestimonials();
+        loadLandingPageTestimonials();
+        showNotification(`Témoignage ${testimonial.status === 'approved' ? 'approuvé' : 'rejeté'}`, 'success');
+    }
+}
+
+function loadLandingPageTestimonials() {
+    const container = document.getElementById('testimonialsContainer');
+    if (!container) return;
+    
+    const approvedTestimonials = testimonials.filter(t => t.status === 'approved').slice(0, 3);
+    
+    if (approvedTestimonials.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-comments"></i>
+                <h3>Aucun témoignage</h3>
+                <p>Soyez le premier à laisser un témoignage!</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = approvedTestimonials.map(testimonial => `
+        <div class="testimonial-card animate__animated animate__fadeInUp">
+            <div class="testimonial-rating">
+                ${'★'.repeat(testimonial.rating)}${'☆'.repeat(5 - testimonial.rating)}
+            </div>
+            <p class="testimonial-text">"${testimonial.message}"</p>
+            <div class="testimonial-author">
+                <strong>${testimonial.name}</strong>
+                <small>${testimonial.timestamp}</small>
+            </div>
+        </div>
+    `).join('');
 }
 
 // Agent Functions
@@ -1538,16 +2565,51 @@ function loadAgentStats() {
     
     const confirmedOrders = todayOrders.filter(order => order.status === 'confirmed' || order.status === 'paid');
     const pendingOrders = todayOrders.filter(order => order.status === 'pending');
+    const todayReservations = reservations.filter(reservation => {
+        const reservationDate = new Date(reservation.date);
+        const today = new Date();
+        return reservationDate.toDateString() === today.toDateString();
+    });
     
     const elements = {
         agentOrdersCount: document.getElementById('agentOrdersCount'),
         agentConfirmedCount: document.getElementById('agentConfirmedCount'),
-        agentPendingCount: document.getElementById('agentPendingCount')
+        agentPendingCount: document.getElementById('agentPendingCount'),
+        agentReservationsCount: document.getElementById('agentReservationsCount')
     };
     
     if (elements.agentOrdersCount) elements.agentOrdersCount.textContent = todayOrders.length;
     if (elements.agentConfirmedCount) elements.agentConfirmedCount.textContent = confirmedOrders.length;
     if (elements.agentPendingCount) elements.agentPendingCount.textContent = pendingOrders.length;
+    if (elements.agentReservationsCount) elements.agentReservationsCount.textContent = todayReservations.length;
+}
+
+function loadAgentUsers() {
+    const tbody = document.getElementById('agentUsersTableBody');
+    if (!tbody) return;
+    
+    tbody.innerHTML = users.map(user => `
+        <tr>
+            <td>${user.id}</td>
+            <td>${user.firstName} ${user.lastName}</td>
+            <td>${user.email}</td>
+            <td><span class="status-badge confirmed">${user.status}</span></td>
+            <td>${user.joinDate}</td>
+            <td><span class="status-badge ${user.verified ? 'confirmed' : 'pending'}">${user.verified ? 'Vérifié' : 'Non vérifié'}</span></td>
+            <td>
+                ${agentPermissions.canEditUser ? `
+                    <button class="action-btn edit" onclick="showEditUserModal(${user.id})" title="Modifier">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                ` : ''}
+                ${agentPermissions.canDeleteUser ? `
+                    <button class="action-btn delete" onclick="deleteUser(${user.id})" title="Supprimer">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                ` : ''}
+            </td>
+        </tr>
+    `).join('');
 }
 
 function loadAgentOrders() {
@@ -1573,23 +2635,225 @@ function loadAgentOrders() {
 }
 
 function loadAgentReservations() {
-    const container = document.getElementById('agentReservationsList');
-    if (!container) return;
+    const tbody = document.getElementById('agentReservationsTableBody');
+    if (!tbody) return;
+    
+    tbody.innerHTML = reservations.map(reservation => `
+        <tr>
+            <td>${reservation.id}</td>
+            <td>${reservation.userName}</td>
+            <td>${reservation.dishName}</td>
+            <td>${reservation.quantity}</td>
+            <td>${reservation.date} ${reservation.time}</td>
+            <td>${reservation.totalPrice.toLocaleString()} FCFA</td>
+            <td><span class="status-badge ${reservation.status}">${reservation.status}</span></td>
+            <td><span class="status-badge ${reservation.eaten ? 'confirmed' : 'pending'}">${reservation.eaten ? 'Oui' : 'Non'}</span></td>
+            <td>
+                <button class="action-btn edit" onclick="updateReservationStatus(${reservation.id})" title="Changer statut">
+                    <i class="fas fa-edit"></i>
+                </button>
+                <button class="action-btn ${reservation.eaten ? 'confirmed' : 'pending'}" onclick="toggleReservationEaten(${reservation.id})" title="Marquer comme ${reservation.eaten ? 'non consommé' : 'consommé'}">
+                    <i class="fas fa-${reservation.eaten ? 'times' : 'check'}"></i>
+                </button>
+            </td>
+        </tr>
+    `).join('');
+}
 
-    container.innerHTML = reservations.map(reservation => `
-        <div class="reservation-item">
-            <div class="reservation-meta">
-                <div class="reservation-dish">${reservation.dishName}</div>
-                <div class="reservation-status">
-                    <span class="status-badge ${reservation.status}">${reservation.status}</span>
+function loadAgentActivities() {
+    const container = document.getElementById('agentActivitiesList');
+    if (!container) return;
+    
+    const recentActivities = activities.slice(-20).reverse();
+    
+    if (recentActivities.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-chart-line"></i>
+                <h3>Aucune activité</h3>
+                <p>Aucune activité récente à afficher</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = recentActivities.map(activity => `
+        <div class="activity-item">
+            <div class="activity-meta">
+                <div class="activity-user">${activity.userName}</div>
+                <div class="activity-time">${activity.timestamp}</div>
+            </div>
+            <div class="activity-description">${activity.action}</div>
+        </div>
+    `).join('');
+}
+
+function loadAgentReviews() {
+    const container = document.getElementById('agentReviewsList');
+    if (!container) return;
+    
+    if (reviews.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-star"></i>
+                <h3>Aucun avis</h3>
+                <p>Aucun avis n'a été laissé pour le moment</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = reviews.map(review => `
+        <div class="review-item">
+            <div class="review-meta">
+                <div class="review-user">${review.userName}</div>
+                <div class="review-time">${review.timestamp}</div>
+            </div>
+            <div class="review-content">
+                <p><strong>${review.dishName}</strong></p>
+                <p>${review.comment}</p>
+                <div class="review-rating">${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)}</div>
+                ${review.reply ? `<div class="review-reply"><strong>Réponse:</strong> ${review.reply}</div>` : ''}
+            </div>
+            <div class="review-actions">
+                <button class="btn-secondary" onclick="showReplyToReviewModal(${review.id})">
+                    <i class="fas fa-reply"></i>
+                    Répondre
+                </button>
+                <button class="btn-secondary" onclick="likeReview(${review.id})">
+                    <i class="fas fa-thumbs-up"></i>
+                    J'aime
+                </button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function loadAgentTestimonials() {
+    const container = document.getElementById('agentTestimonialsManagementList');
+    if (!container) return;
+    
+    if (testimonials.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-comments"></i>
+                <h3>Aucun témoignage</h3>
+                <p>Aucun témoignage n'a été soumis</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = testimonials.map(testimonial => `
+        <div class="testimonial-management-item">
+            <div class="testimonial-meta">
+                <div class="testimonial-user">${testimonial.name}</div>
+                <div class="testimonial-time">${testimonial.timestamp}</div>
+                <div class="testimonial-status">
+                    <span class="status-badge ${testimonial.status}">${testimonial.status}</span>
                 </div>
             </div>
-            <div class="reservation-details">
-                <p><i class="fas fa-calendar"></i> ${reservation.date} à ${reservation.time}</p>
-                <p><i class="fas fa-money-bill"></i> ${reservation.dishPrice.toLocaleString()} FCFA</p>
-                <p><i class="fas fa-user"></i> ${reservation.userName}</p>
-                <p><i class="fas fa-image"></i> Capture: ${reservation.screenshot}</p>
+            <div class="testimonial-content">
+                <div class="testimonial-rating">${'★'.repeat(testimonial.rating)}${'☆'.repeat(5 - testimonial.rating)}</div>
+                <p>${testimonial.message}</p>
+                <p class="testimonial-email">${testimonial.email}</p>
             </div>
+            <div class="testimonial-actions">
+                ${testimonial.status === 'pending' ? `
+                    <button class="btn-primary" onclick="approveTestimonial(${testimonial.id})">
+                        <i class="fas fa-check"></i>
+                        Approuver
+                    </button>
+                    <button class="btn-secondary" onclick="rejectTestimonial(${testimonial.id})">
+                        <i class="fas fa-times"></i>
+                        Rejeter
+                    </button>
+                ` : `
+                    <button class="btn-secondary" onclick="toggleTestimonialStatus(${testimonial.id})">
+                        <i class="fas fa-toggle-${testimonial.status === 'approved' ? 'off' : 'on'}"></i>
+                        ${testimonial.status === 'approved' ? 'Désapprouver' : 'Approuver'}
+                    </button>
+                `}
+            </div>
+        </div>
+    `).join('');
+}
+
+function loadAgentPayments() {
+    const tbody = document.getElementById('agentPaymentsTableBody');
+    if (!tbody) return;
+    
+    tbody.innerHTML = payments.map(payment => `
+        <tr>
+            <td>${payment.id}</td>
+            <td>${payment.userName}</td>
+            <td>${payment.amount.toLocaleString()} FCFA</td>
+            <td>${payment.method}</td>
+            <td><span class="status-badge ${payment.status}">${payment.status}</span></td>
+            <td>${payment.date}</td>
+            <td>
+                ${agentPermissions.canManagePayments ? `
+                    <button class="action-btn edit" onclick="updatePaymentStatus(${payment.id})" title="Changer statut">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                ` : 'N/A'}
+            </td>
+        </tr>
+    `).join('');
+}
+
+function loadAgentNotifications() {
+    const container = document.getElementById('agentNotificationsList');
+    if (!container) return;
+    
+    const agentNotifications = notifications.filter(n => n.userId === 'agent' || n.userId === 'all');
+    
+    if (agentNotifications.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-bell"></i>
+                <h3>Aucune notification</h3>
+                <p>Aucune notification pour le moment</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = agentNotifications.map(notification => `
+        <div class="notification-item ${notification.read ? 'read' : 'unread'}">
+            <div class="notification-meta">
+                <div class="notification-title">${notification.title}</div>
+                <div class="notification-time">${notification.timestamp}</div>
+            </div>
+            <div class="notification-message">${notification.message}</div>
+        </div>
+    `).join('');
+}
+
+function loadAdminNotifications() {
+    const container = document.getElementById('adminNotificationsList');
+    if (!container) return;
+    
+    const adminNotifications = notifications.filter(n => n.userId === 'admin' || n.userId === 'all');
+    
+    if (adminNotifications.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-bell"></i>
+                <h3>Aucune notification</h3>
+                <p>Aucune notification pour le moment</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = adminNotifications.map(notification => `
+        <div class="notification-item ${notification.read ? 'read' : 'unread'}">
+            <div class="notification-meta">
+                <div class="notification-title">${notification.title}</div>
+                <div class="notification-time">${notification.timestamp}</div>
+            </div>
+            <div class="notification-message">${notification.message}</div>
         </div>
     `).join('');
 }
@@ -1597,9 +2861,160 @@ function loadAgentReservations() {
 function handleAgentImageUpload(event) {
     const file = event.target.files[0];
     if (file) {
-        // Simulate image upload
-        logActivity('agent', 'Agent A237', `Upload d'image: ${file.name}`);
+        addNotification('admin', 'Upload image', `Agent A237 a uploadé une image: ${file.name}`, 'info');
         showNotification(`Image "${file.name}" uploadée avec succès!`, 'success');
+    }
+}
+
+// Review Functions
+function showReviewModal(dishName) {
+    const modal = document.getElementById('userReviewModal');
+    document.getElementById('reviewDishName').textContent = dishName;
+    modal.classList.add('active');
+    window.currentReviewDish = dishName;
+    initializeReviewRating();
+}
+
+function closeReviewModal() {
+    document.getElementById('userReviewModal').classList.remove('active');
+}
+
+function initializeReviewRating() {
+    const stars = document.querySelectorAll('#userReviewModal .rating-input .star');
+    stars.forEach(star => {
+        star.addEventListener('click', function() {
+            const rating = parseInt(this.getAttribute('data-rating'));
+            updateReviewRating(rating);
+        });
+        
+        star.addEventListener('mouseover', function() {
+            const rating = parseInt(this.getAttribute('data-rating'));
+            highlightReviewStars(rating);
+        });
+    });
+    
+    document.querySelector('#userReviewModal .rating-input').addEventListener('mouseleave', function() {
+        const selectedRating = parseInt(document.querySelector('#userReviewModal .rating-input').getAttribute('data-selected') || 0);
+        highlightReviewStars(selectedRating);
+    });
+}
+
+function updateReviewRating(rating) {
+    document.querySelector('#userReviewModal .rating-input').setAttribute('data-selected', rating);
+    highlightReviewStars(rating);
+}
+
+function highlightReviewStars(rating) {
+    const stars = document.querySelectorAll('#userReviewModal .rating-input .star');
+    stars.forEach((star, index) => {
+        if (index < rating) {
+            star.style.color = '#F59E0B';
+        } else {
+            star.style.color = '#D1D5DB';
+        }
+    });
+}
+
+async function handleUserReview(event) {
+    event.preventDefault();
+    const spinner = event.target.querySelector('.fa-spinner');
+    const rating = parseInt(document.querySelector('#userReviewModal .rating-input').getAttribute('data-selected') || 0);
+    const comment = document.getElementById('reviewComment').value;
+    const dishName = window.currentReviewDish;
+
+    if (!rating) {
+        showNotification('Veuillez sélectionner une note', 'warning');
+        return;
+    }
+
+    if (spinner) spinner.style.display = 'inline-block';
+
+    setTimeout(() => {
+        if (currentUser && rating && comment && dishName) {
+            reviews.push({
+                id: reviews.length + 1,
+                userId: currentUser.id,
+                userName: `${currentUser.firstName} ${currentUser.lastName}`,
+                dishName: dishName,
+                rating: rating,
+                comment: comment,
+                reply: null,
+                timestamp: new Date().toLocaleString('fr-FR')
+            });
+            
+            closeReviewModal();
+            addNotification('all', 'Nouvel avis', `${currentUser.firstName} ${currentUser.lastName} a laissé un avis sur ${dishName}`, 'info');
+            showNotification('Votre avis a été enregistré !', 'success');
+            
+            document.getElementById('userReviewForm').reset();
+            document.querySelector('#userReviewModal .rating-input').setAttribute('data-selected', '0');
+            highlightReviewStars(0);
+        }
+        if (spinner) spinner.style.display = 'none';
+    }, 1000);
+}
+
+function showReplyToReviewModal(reviewId) {
+    const review = reviews.find(r => r.id === reviewId);
+    if (!review) return;
+    
+    document.getElementById('replyReviewContext').textContent = `Avis de ${review.userName} sur ${review.dishName}`;
+    document.getElementById('replyOriginalReview').innerHTML = `
+        <div class="review-rating">${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)}</div>
+        <p>${review.comment}</p>
+    `;
+    
+    window.currentReplyReviewId = reviewId;
+    document.getElementById('replyToReviewModal').classList.add('active');
+}
+
+function closeReplyToReviewModal() {
+    document.getElementById('replyToReviewModal').classList.remove('active');
+}
+
+async function handleReplyToReview(event) {
+    event.preventDefault();
+    const spinner = event.target.querySelector('.fa-spinner');
+    
+    const replyType = document.getElementById('replyType').value;
+    const replyMessage = document.getElementById('replyMessage').value;
+    
+    if (spinner) spinner.style.display = 'inline-block';
+    
+    setTimeout(() => {
+        const review = reviews.find(r => r.id === window.currentReplyReviewId);
+        if (review && replyType && replyMessage) {
+            review.reply = replyMessage;
+            
+            if (replyType === 'email') {
+                // Simulate email sending
+                addNotification('admin', 'Email envoyé', `Email de réponse envoyé à ${review.userName}`, 'success');
+            }
+            
+            closeReplyToReviewModal();
+            
+            // Reload reviews in both admin and agent dashboards
+            loadReviews();
+            loadAgentReviews();
+            
+            showNotification(`Réponse ${replyType === 'email' ? 'envoyée par email' : 'ajoutée au système'}!`, 'success');
+            
+            document.getElementById('replyToReviewForm').reset();
+        }
+        if (spinner) spinner.style.display = 'none';
+    }, 1000);
+}
+
+function likeReview(reviewId) {
+    const review = reviews.find(r => r.id === reviewId);
+    if (review) {
+        review.likes = (review.likes || 0) + 1;
+        addNotification('admin', 'Avis aimé', `Avis de ${review.userName} sur ${review.dishName} a reçu un like`, 'info');
+        showNotification(`Vous avez aimé l'avis de ${review.userName}`, 'info');
+        
+        // Reload reviews
+        loadReviews();
+        loadAgentReviews();
     }
 }
 
@@ -1614,14 +3029,66 @@ function updateOrderStatus(orderId) {
         
         if (currentUserType === 'admin') {
             loadAdminOrders();
-            logActivity('admin', 'Admin Système', `Statut commande #${orderId} mis à jour: ${order.status}`);
+            addNotification('all', 'Statut commande', `Commande #${orderId} mise à jour: ${order.status}`, 'info');
         } else if (currentUserType === 'agent') {
             loadAgentOrders();
             loadAgentStats();
-            logActivity('agent', 'Agent A237', `Statut commande #${orderId} mis à jour: ${order.status}`);
+            addNotification('all', 'Statut commande', `Commande #${orderId} mise à jour par agent: ${order.status}`, 'info');
         }
         
         showNotification(`Statut mis à jour: ${order.status}`, 'success');
+    }
+}
+
+function updateReservationStatus(reservationId) {
+    const reservation = reservations.find(r => r.id === reservationId);
+    if (reservation) {
+        const statuses = ['pending', 'confirmed', 'completed', 'cancelled'];
+        const currentIndex = statuses.indexOf(reservation.status);
+        const nextIndex = (currentIndex + 1) % statuses.length;
+        reservation.status = statuses[nextIndex];
+        
+        // Send email notification to user if confirmed
+        if (reservation.status === 'confirmed') {
+            addNotification(reservation.userId, 'Réservation confirmée', `Votre réservation pour ${reservation.dishName} a été confirmée`, 'success');
+        }
+        
+        loadAdminReservations();
+        loadAgentReservations();
+        addNotification('all', 'Statut réservation', `Réservation #${reservationId} mise à jour: ${reservation.status}`, 'info');
+        showNotification(`Statut de réservation mis à jour: ${reservation.status}`, 'success');
+    }
+}
+
+function toggleReservationEaten(reservationId) {
+    const reservation = reservations.find(r => r.id === reservationId);
+    if (reservation) {
+        reservation.eaten = !reservation.eaten;
+        
+        loadAdminReservations();
+        loadAgentReservations();
+        addNotification('all', 'Réservation consommée', `Réservation #${reservationId} marquée comme ${reservation.eaten ? 'consommée' : 'non consommée'}`, 'info');
+        showNotification(`Réservation marquée comme ${reservation.eaten ? 'consommée' : 'non consommée'}`, 'success');
+    }
+}
+
+function updatePaymentStatus(paymentId) {
+    if (currentUserType === 'agent' && !agentPermissions.canManagePayments) {
+        showNotification('Permission refusée pour gérer les paiements', 'error');
+        return;
+    }
+    
+    const payment = payments.find(p => p.id === paymentId);
+    if (payment) {
+        const statuses = ['pending', 'confirmed', 'failed'];
+        const currentIndex = statuses.indexOf(payment.status);
+        const nextIndex = (currentIndex + 1) % statuses.length;
+        payment.status = statuses[nextIndex];
+        
+        loadPayments();
+        loadAgentPayments();
+        addNotification('all', 'Statut paiement', `Paiement #${paymentId} mis à jour: ${payment.status}`, 'info');
+        showNotification(`Statut de paiement mis à jour: ${payment.status}`, 'success');
     }
 }
 
@@ -1660,7 +3127,9 @@ function loadUserNotifications() {
     const container = document.getElementById('userNotificationsList');
     if (!container) return;
     
-    const userMessages = messages.filter(msg => msg.to === 'all' || msg.to === currentUser?.id.toString());
+    const userMessages = notifications.filter(msg => 
+        msg.userId === 'all' || msg.userId === currentUser?.id
+    );
     
     if (userMessages.length === 0) {
         container.innerHTML = `
@@ -1673,18 +3142,61 @@ function loadUserNotifications() {
         return;
     }
     
-    container.innerHTML = userMessages.map(message => `
-        <div class="message-item">
-            <div class="message-meta">
-                <div class="message-from">Admin</div>
-                <div class="message-time">${message.timestamp}</div>
+    container.innerHTML = userMessages.map(notification => `
+        <div class="notification-item ${notification.read ? 'read' : 'unread'}">
+            <div class="notification-meta">
+                <div class="notification-title">${notification.title}</div>
+                <div class="notification-time">${notification.timestamp}</div>
             </div>
-            <div class="message-content">
-                <h4>${message.subject}</h4>
-                <p>${message.content}</p>
-            </div>
+            <div class="notification-message">${notification.message}</div>
         </div>
     `).join('');
+}
+
+// Agent Permissions
+function loadAgentPermissions() {
+    const elements = {
+        agentCanCreateUser: document.getElementById('agentCanCreateUser'),
+        agentCanEditUser: document.getElementById('agentCanEditUser'),
+        agentCanDeleteUser: document.getElementById('agentCanDeleteUser'),
+        agentCanManageMenu: document.getElementById('agentCanManageMenu'),
+        agentCanManagePayments: document.getElementById('agentCanManagePayments')
+    };
+    
+    if (elements.agentCanCreateUser) elements.agentCanCreateUser.checked = agentPermissions.canCreateUser;
+    if (elements.agentCanEditUser) elements.agentCanEditUser.checked = agentPermissions.canEditUser;
+    if (elements.agentCanDeleteUser) elements.agentCanDeleteUser.checked = agentPermissions.canDeleteUser;
+    if (elements.agentCanManageMenu) elements.agentCanManageMenu.checked = agentPermissions.canManageMenu;
+    if (elements.agentCanManagePayments) elements.agentCanManagePayments.checked = agentPermissions.canManagePayments;
+    
+    // Add event listeners
+    Object.keys(elements).forEach(key => {
+        if (elements[key]) {
+            elements[key].addEventListener('change', function() {
+                const permission = key.replace('agent', '').replace(/([A-Z])/g, (letter) => letter.toLowerCase());
+                const permissionKey = 'can' + key.replace('agentCan', '');
+                agentPermissions[permissionKey] = this.checked;
+                
+                // Update agent UI based on permissions
+                updateAgentUIPermissions();
+                
+                showNotification(`Permission ${permission} ${this.checked ? 'accordée' : 'révoquée'} pour les agents`, 'info');
+            });
+        }
+    });
+}
+
+function updateAgentUIPermissions() {
+    // Show/hide buttons based on permissions
+    const createUserBtn = document.getElementById('agentCreateUserBtn');
+    const addFoodBtn = document.getElementById('agentAddFoodBtn');
+    
+    if (createUserBtn) {
+        createUserBtn.style.display = agentPermissions.canCreateUser ? 'inline-block' : 'none';
+    }
+    if (addFoodBtn) {
+        addFoodBtn.style.display = agentPermissions.canManageMenu ? 'inline-block' : 'none';
+    }
 }
 
 // PDF Export Functions
@@ -1695,21 +3207,29 @@ function exportUsersPDF() {
     }
     const { jsPDF } = window.jsPDF;
     const doc = new jsPDF();
+    
+    doc.setFontSize(18);
     doc.text('Liste des Utilisateurs', 20, 20);
+    doc.setFontSize(12);
     doc.text(`Date: ${new Date().toLocaleDateString('fr-FR')}`, 20, 30);
     doc.text(`Total: ${users.length} utilisateurs`, 20, 40);
+    
     let yPos = 60;
     users.forEach((user, index) => {
         if (yPos > 250) {
             doc.addPage();
             yPos = 20;
         }
-        doc.text(`${index + 1}. ${user.firstName} ${user.lastName} - ${user.email} (${user.status})`, 20, yPos);
-        yPos += 10;
+        doc.text(`${index + 1}. ${user.firstName} ${user.lastName}`, 20, yPos);
+        doc.text(`   Email: ${user.email}`, 20, yPos + 7);
+        doc.text(`   Statut: ${user.status} | Vérifié: ${user.verified ? 'Oui' : 'Non'}`, 20, yPos + 14);
+        doc.text(`   Inscrit le: ${user.joinDate}`, 20, yPos + 21);
+        yPos += 35;
     });
+    
     doc.save('utilisateurs.pdf');
-    logActivity('admin', 'Admin Système', 'Export PDF des utilisateurs');
-    showNotification('PDF exporté avec succès!', 'success');
+    addNotification('admin', 'Export PDF', 'Export PDF des utilisateurs généré', 'success');
+    showNotification('PDF des utilisateurs exporté avec succès!', 'success');
 }
 
 function exportOrdersPDF() {
@@ -1719,21 +3239,326 @@ function exportOrdersPDF() {
     }
     const { jsPDF } = window.jsPDF;
     const doc = new jsPDF();
+    
+    doc.setFontSize(18);
     doc.text('Liste des Commandes', 20, 20);
+    doc.setFontSize(12);
     doc.text(`Date: ${new Date().toLocaleDateString('fr-FR')}`, 20, 30);
     doc.text(`Total: ${orders.length} commandes`, 20, 40);
+    
     let yPos = 60;
     orders.forEach((order, index) => {
         if (yPos > 250) {
             doc.addPage();
             yPos = 20;
         }
-        doc.text(`${index + 1}. ${order.dish} - ${order.userName} (${order.price} FCFA) - ${order.status}`, 20, yPos);
-        yPos += 10;
+        doc.text(`${index + 1}. ${order.dish} - ${order.userName}`, 20, yPos);
+        doc.text(`   Prix: ${order.price.toLocaleString()} FCFA | Statut: ${order.status}`, 20, yPos + 7);
+        doc.text(`   Date: ${order.date}`, 20, yPos + 14);
+        yPos += 25;
     });
+    
     doc.save('commandes.pdf');
-    logActivity('admin', 'Admin Système', 'Export PDF des commandes');
-    showNotification('PDF exporté avec succès!', 'success');
+    addNotification('admin', 'Export PDF', 'Export PDF des commandes généré', 'success');
+    showNotification('PDF des commandes exporté avec succès!', 'success');
+}
+
+function exportReservationsPDF() {
+    if (typeof window.jsPDF === 'undefined') {
+        showNotification('Erreur: jsPDF non chargé', 'error');
+        return;
+    }
+    const { jsPDF } = window.jsPDF;
+    const doc = new jsPDF();
+    
+    doc.setFontSize(18);
+    doc.text('Liste des Réservations', 20, 20);
+    doc.setFontSize(12);
+    doc.text(`Date: ${new Date().toLocaleDateString('fr-FR')}`, 20, 30);
+    doc.text(`Total: ${reservations.length} réservations`, 20, 40);
+    
+    let yPos = 60;
+    reservations.forEach((reservation, index) => {
+        if (yPos > 250) {
+            doc.addPage();
+            yPos = 20;
+        }
+        doc.text(`${index + 1}. ${reservation.dishName} - ${reservation.userName}`, 20, yPos);
+        doc.text(`   Date: ${reservation.date} ${reservation.time}`, 20, yPos + 7);
+        doc.text(`   Quantité: ${reservation.quantity} | Total: ${reservation.totalPrice.toLocaleString()} FCFA`, 20, yPos + 14);
+        doc.text(`   Statut: ${reservation.status} | Consommé: ${reservation.eaten ? 'Oui' : 'Non'}`, 20, yPos + 21);
+        yPos += 30;
+    });
+    
+    doc.save('reservations.pdf');
+    addNotification('admin', 'Export PDF', 'Export PDF des réservations généré', 'success');
+    showNotification('PDF des réservations exporté avec succès!', 'success');
+}
+
+function exportActivitiesPDF() {
+    if (typeof window.jsPDF === 'undefined') {
+        showNotification('Erreur: jsPDF non chargé', 'error');
+        return;
+    }
+    const { jsPDF } = window.jsPDF;
+    const doc = new jsPDF();
+    
+    doc.setFontSize(18);
+    doc.text('Activités des Utilisateurs', 20, 20);
+    doc.setFontSize(12);
+    doc.text(`Date: ${new Date().toLocaleDateString('fr-FR')}`, 20, 30);
+    doc.text(`Total: ${activities.length} activités`, 20, 40);
+    
+    let yPos = 60;
+    activities.forEach((activity, index) => {
+        if (yPos > 250) {
+            doc.addPage();
+            yPos = 20;
+        }
+        doc.text(`${index + 1}. ${activity.userName} - ${activity.action}`, 20, yPos);
+        doc.text(`   Date: ${activity.timestamp}`, 20, yPos + 7);
+        yPos += 20;
+    });
+    
+    doc.save('activites.pdf');
+    addNotification('admin', 'Export PDF', 'Export PDF des activités généré', 'success');
+    showNotification('PDF des activités exporté avec succès!', 'success');
+}
+
+function exportReviewsPDF() {
+    if (typeof window.jsPDF === 'undefined') {
+        showNotification('Erreur: jsPDF non chargé', 'error');
+        return;
+    }
+    const { jsPDF } = window.jsPDF;
+    const doc = new jsPDF();
+    
+    doc.setFontSize(18);
+    doc.text('Avis des Utilisateurs', 20, 20);
+    doc.setFontSize(12);
+    doc.text(`Date: ${new Date().toLocaleDateString('fr-FR')}`, 20, 30);
+    doc.text(`Total: ${reviews.length} avis`, 20, 40);
+    
+    let yPos = 60;
+    reviews.forEach((review, index) => {
+        if (yPos > 250) {
+            doc.addPage();
+            yPos = 20;
+        }
+        doc.text(`${index + 1}. ${review.dishName} - ${review.userName}`, 20, yPos);
+        doc.text(`   Note: ${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)} (${review.rating}/5)`, 20, yPos + 7);
+        doc.text(`   Commentaire: ${review.comment}`, 20, yPos + 14);
+        doc.text(`   Date: ${review.timestamp}`, 20, yPos + 21);
+        yPos += 30;
+    });
+    
+    doc.save('avis.pdf');
+    addNotification('admin', 'Export PDF', 'Export PDF des avis généré', 'success');
+    showNotification('PDF des avis exporté avec succès!', 'success');
+}
+
+function exportTestimonialsPDF() {
+    if (typeof window.jsPDF === 'undefined') {
+        showNotification('Erreur: jsPDF non chargé', 'error');
+        return;
+    }
+    const { jsPDF } = window.jsPDF;
+    const doc = new jsPDF();
+    
+    doc.setFontSize(18);
+    doc.text('Témoignages', 20, 20);
+    doc.setFontSize(12);
+    doc.text(`Date: ${new Date().toLocaleDateString('fr-FR')}`, 20, 30);
+    doc.text(`Total: ${testimonials.length} témoignages`, 20, 40);
+    
+    let yPos = 60;
+    testimonials.forEach((testimonial, index) => {
+        if (yPos > 250) {
+            doc.addPage();
+            yPos = 20;
+        }
+        doc.text(`${index + 1}. ${testimonial.name} (${testimonial.email})`, 20, yPos);
+        doc.text(`   Note: ${'★'.repeat(testimonial.rating)}${'☆'.repeat(5 - testimonial.rating)} (${testimonial.rating}/5)`, 20, yPos + 7);
+        doc.text(`   Message: ${testimonial.message}`, 20, yPos + 14);
+        doc.text(`   Statut: ${testimonial.status} | Date: ${testimonial.timestamp}`, 20, yPos + 21);
+        yPos += 30;
+    });
+    
+    doc.save('temoignages.pdf');
+    addNotification('admin', 'Export PDF', 'Export PDF des témoignages généré', 'success');
+    showNotification('PDF des témoignages exporté avec succès!', 'success');
+}
+
+function exportPaymentsPDF() {
+    if (typeof window.jsPDF === 'undefined') {
+        showNotification('Erreur: jsPDF non chargé', 'error');
+        return;
+    }
+    const { jsPDF } = window.jsPDF;
+    const doc = new jsPDF();
+    
+    doc.setFontSize(18);
+    doc.text('Paiements', 20, 20);
+    doc.setFontSize(12);
+    doc.text(`Date: ${new Date().toLocaleDateString('fr-FR')}`, 20, 30);
+    doc.text(`Total: ${payments.length} paiements`, 20, 40);
+    
+    let yPos = 60;
+    payments.forEach((payment, index) => {
+        if (yPos > 250) {
+            doc.addPage();
+            yPos = 20;
+        }
+        doc.text(`${index + 1}. ${payment.userName} - ${payment.amount.toLocaleString()} FCFA`, 20, yPos);
+        doc.text(`   Méthode: ${payment.method} | Statut: ${payment.status}`, 20, yPos + 7);
+        doc.text(`   Date: ${payment.date}`, 20, yPos + 14);
+        yPos += 25;
+    });
+    
+    doc.save('paiements.pdf');
+    addNotification('admin', 'Export PDF', 'Export PDF des paiements généré', 'success');
+    showNotification('PDF des paiements exporté avec succès!', 'success');
+}
+
+function exportUserReservations() {
+    if (!currentUser) return;
+    
+    if (typeof window.jsPDF === 'undefined') {
+        showNotification('Erreur: jsPDF non chargé', 'error');
+        return;
+    }
+    
+    const { jsPDF } = window.jsPDF;
+    const doc = new jsPDF();
+    const userReservations = reservations.filter(r => r.userId === currentUser.id);
+    
+    doc.setFontSize(18);
+    doc.text('Mes Réservations', 20, 20);
+    doc.setFontSize(12);
+    doc.text(`Utilisateur: ${currentUser.firstName} ${currentUser.lastName}`, 20, 30);
+    doc.text(`Date: ${new Date().toLocaleDateString('fr-FR')}`, 20, 40);
+    doc.text(`Total: ${userReservations.length} réservations`, 20, 50);
+    
+    let yPos = 70;
+    userReservations.forEach((reservation, index) => {
+        if (yPos > 250) {
+            doc.addPage();
+            yPos = 20;
+        }
+        doc.text(`${index + 1}. ${reservation.dishName}`, 20, yPos);
+        doc.text(`   Date: ${reservation.date} ${reservation.time}`, 20, yPos + 7);
+        doc.text(`   Quantité: ${reservation.quantity} | Total: ${reservation.totalPrice.toLocaleString()} FCFA`, 20, yPos + 14);
+        doc.text(`   Statut: ${reservation.status}`, 20, yPos + 21);
+        yPos += 30;
+    });
+    
+    doc.save('mes_reservations.pdf');
+    showNotification('PDF de vos réservations exporté avec succès!', 'success');
+}
+
+function exportUserHistory() {
+    if (!currentUser) return;
+    
+    if (typeof window.jsPDF === 'undefined') {
+        showNotification('Erreur: jsPDF non chargé', 'error');
+        return;
+    }
+    
+    const { jsPDF } = window.jsPDF;
+    const doc = new jsPDF();
+    const userOrders = orders.filter(o => o.userId === currentUser.id);
+    
+    doc.setFontSize(18);
+    doc.text('Mon Historique de Commandes', 20, 20);
+    doc.setFontSize(12);
+    doc.text(`Utilisateur: ${currentUser.firstName} ${currentUser.lastName}`, 20, 30);
+    doc.text(`Date: ${new Date().toLocaleDateString('fr-FR')}`, 20, 40);
+    doc.text(`Total: ${userOrders.length} commandes`, 20, 50);
+    
+    let yPos = 70;
+    userOrders.forEach((order, index) => {
+        if (yPos > 250) {
+            doc.addPage();
+            yPos = 20;
+        }
+        doc.text(`${index + 1}. ${order.dish}`, 20, yPos);
+        doc.text(`   Quantité: ${order.quantity} | Prix: ${order.price.toLocaleString()} FCFA`, 20, yPos + 7);
+        doc.text(`   Statut: ${order.status} | Date: ${order.date}`, 20, yPos + 14);
+        yPos += 25;
+    });
+    
+    doc.save('mon_historique.pdf');
+    showNotification('PDF de votre historique exporté avec succès!', 'success');
+}
+
+function exportReservationPDF(reservationId) {
+    if (typeof window.jsPDF === 'undefined') {
+        showNotification('Erreur: jsPDF non chargé', 'error');
+        return;
+    }
+    
+    const reservation = reservations.find(r => r.id === reservationId);
+    if (!reservation) return;
+    
+    const { jsPDF } = window.jsPDF;
+    const doc = new jsPDF();
+    
+    doc.setFontSize(18);
+    doc.text('Reçu de Réservation', 20, 20);
+    doc.setFontSize(12);
+    doc.text(`Réservation #${reservation.id}`, 20, 40);
+    doc.text(`Nom: ${reservation.userName}`, 20, 50);
+    doc.text(`Email: ${reservation.email}`, 20, 60);
+    doc.text(`Plat: ${reservation.dishName}`, 20, 70);
+    doc.text(`Quantité: ${reservation.quantity}`, 20, 80);
+    doc.text(`Prix unitaire: ${reservation.dishPrice.toLocaleString()} FCFA`, 20, 90);
+    doc.text(`Total: ${reservation.totalPrice.toLocaleString()} FCFA`, 20, 100);
+    doc.text(`Date de réservation: ${reservation.date}`, 20, 110);
+    doc.text(`Heure: ${reservation.time}`, 20, 120);
+    doc.text(`Statut: ${reservation.status}`, 20, 130);
+    doc.text(`Consommé: ${reservation.eaten ? 'Oui' : 'Non'}`, 20, 140);
+    if (reservation.message) {
+        doc.text(`Message: ${reservation.message}`, 20, 150);
+    }
+    doc.text(`Capture de paiement: ${reservation.screenshot}`, 20, 160);
+    doc.text(`Date de création: ${new Date(reservation.createdAt).toLocaleDateString('fr-FR')}`, 20, 170);
+    
+    doc.save(`reservation_${reservation.id}.pdf`);
+    showNotification('Reçu de réservation exporté avec succès!', 'success');
+}
+
+function exportAllData() {
+    if (typeof window.jsPDF === 'undefined') {
+        showNotification('Erreur: jsPDF non chargé', 'error');
+        return;
+    }
+    
+    const { jsPDF } = window.jsPDF;
+    const doc = new jsPDF();
+    
+    doc.setFontSize(20);
+    doc.text('Rapport Complet - Cantine Universitaire', 20, 20);
+    doc.setFontSize(12);
+    doc.text(`Date: ${new Date().toLocaleDateString('fr-FR')}`, 20, 35);
+    
+    // Summary
+    doc.setFontSize(16);
+    doc.text('Résumé', 20, 55);
+    doc.setFontSize(12);
+    doc.text(`Utilisateurs: ${users.length}`, 20, 70);
+    doc.text(`Agents: ${agents.length}`, 20, 80);
+    doc.text(`Commandes: ${orders.length}`, 20, 90);
+    doc.text(`Réservations: ${reservations.length}`, 20, 100);
+    doc.text(`Paiements: ${payments.length}`, 20, 110);
+    doc.text(`Avis: ${reviews.length}`, 20, 120);
+    doc.text(`Témoignages: ${testimonials.length}`, 20, 130);
+    
+    const totalRevenue = payments.reduce((sum, payment) => sum + payment.amount, 0);
+    doc.text(`Revenus totaux: ${totalRevenue.toLocaleString()} FCFA`, 20, 140);
+    
+    doc.save('rapport_complet.pdf');
+    addNotification('admin', 'Export complet', 'Rapport complet exporté en PDF', 'success');
+    showNotification('Rapport complet exporté avec succès!', 'success');
 }
 
 // Charts Initialization
@@ -1851,87 +3676,49 @@ function initializeAgentCharts() {
     }
 }
 
-// Allow users to review dishes
-function showReviewModal(dishName) {
-    const modal = document.getElementById('userReviewModal');
-    document.getElementById('reviewDishName').textContent = dishName;
-    modal.classList.add('active');
-    window.currentReviewDish = dishName;
-}
-
-function closeReviewModal() {
-    document.getElementById('userReviewModal').classList.remove('active');
-}
-
-function handleUserReview(event) {
-    event.preventDefault();
-    const rating = parseInt(document.getElementById('reviewRating').value);
-    const comment = document.getElementById('reviewComment').value;
-    const dishName = window.currentReviewDish;
-
-    if (currentUser && rating && comment && dishName) {
-        reviews.push({
-            id: reviews.length + 1,
-            userId: currentUser.id,
-            userName: `${currentUser.firstName} ${currentUser.lastName}`,
-            dishName: dishName,
-            rating: rating,
-            comment: comment,
-            timestamp: new Date().toLocaleString('fr-FR')
-        });
-        closeReviewModal();
-        showNotification('Votre avis a été enregistré !', 'success');
-        logActivity(currentUser.id, `${currentUser.firstName} ${currentUser.lastName}`, `Avis sur ${dishName}`);
-        loadReviews();
-        loadAgentReviews();
+// Utility Functions
+function togglePassword(inputId) {
+    const input = document.getElementById(inputId);
+    const button = input.nextElementSibling;
+    const icon = button.querySelector('i');
+    
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
     }
 }
 
-// Add review button to food cards
-function createFoodCard(item) {
-    const card = document.createElement('div');
-    card.className = 'food-card';
+// Mobile Menu Functions
+function toggleMobileMenu() {
+    const sidebar = document.getElementById('userSidebar');
+    if (sidebar) {
+        sidebar.classList.toggle('mobile-open');
+    }
+}
 
-    const stars = '★'.repeat(Math.floor(item.rating)) + '☆'.repeat(5 - Math.floor(item.rating));
-    const reviewText = `${item.rating} (${item.reviews})`;
+function toggleAdminMobileMenu() {
+    const sidebar = document.getElementById('adminSidebar');
+    if (sidebar) {
+        sidebar.classList.toggle('mobile-open');
+    }
+}
 
-    card.innerHTML = `
-        <div class="food-image" style="background-image: url('${item.image}')">
-            <div class="food-category ${item.category}">${item.category}</div>
-        </div>
-        <div class="food-info">
-            <div class="food-header">
-                <h3 class="food-name">${item.name}</h3>
-                <div class="food-price">${item.price} FCFA</div>
-            </div>
-            <p class="food-description">${item.description}</p>
-            <div class="food-rating">
-                <div class="stars">${stars}</div>
-                <div class="rating-text">${reviewText}</div>
-            </div>
-            <div style="display: flex; gap: 0.5rem;">
-                <button class="add-to-cart-btn" onclick="addToCart('${item.id}', '${item.name}', ${item.price})" style="flex: 1;">
-                    <i class="fas fa-shopping-cart"></i>
-                    Ajouter au panier
-                </button>
-                <button class="reserve-btn" onclick="showReservationModal('${item.id}', '${item.name}', ${item.price})" style="flex: 1;">
-                    Réserver
-                </button>
-                <button class="review-btn" onclick="showReviewModal('${item.name}')" style="flex: 1;">
-                    <i class="fas fa-star"></i>
-                    Avis
-                </button>
-            </div>
-        </div>
-    `;
-
-    return card;
+function toggleAgentMobileMenu() {
+    const sidebar = document.getElementById('agentSidebar');
+    if (sidebar) {
+        sidebar.classList.toggle('mobile-open');
+    }
 }
 
 // Notification System
 function showNotification(message, type = 'info') {
     const notification = document.createElement('div');
-    notification.className = `notification ${type}`;
+    notification.className = `notification ${type} animate__animated animate__fadeInRight`;
     
     const iconClass = {
         success: 'fas fa-check-circle',
@@ -1948,7 +3735,8 @@ function showNotification(message, type = 'info') {
     document.body.appendChild(notification);
     
     setTimeout(() => {
-        notification.style.transform = 'translateX(100%)';
+        notification.classList.remove('animate__fadeInRight');
+        notification.classList.add('animate__fadeOutRight');
         setTimeout(() => {
             if (document.body.contains(notification)) {
                 document.body.removeChild(notification);
@@ -1967,26 +3755,34 @@ document.addEventListener('DOMContentLoaded', function() {
     setInterval(updateTimeDisplay, 1000);
     updateTimeDisplay();
     
-    // Form event listeners
-    const loginForm = document.getElementById('loginForm');
-    if (loginForm) loginForm.addEventListener('submit', handleLogin);
-    const registerForm = document.getElementById('registerForm');
-    if (registerForm) registerForm.addEventListener('submit', handleRegister);
-    const forgotPasswordForm = document.getElementById('forgotPasswordForm');
-    if (forgotPasswordForm) forgotPasswordForm.addEventListener('submit', handleForgotPassword);
-    const createAgentForm = document.getElementById('createAgentForm');
-    if (createAgentForm) createAgentForm.addEventListener('submit', handleCreateAgent);
-    const bankForm = document.getElementById('bankForm');
+    // Load landing page testimonials
+    loadLandingPageTestimonials();
     
-    if (loginForm) loginForm.addEventListener('submit', handleLogin);
-    if (registerForm) registerForm.addEventListener('submit', handleRegister);
-    if (forgotPasswordForm) forgotPasswordForm.addEventListener('submit', handleForgotPassword);
-    if (createAgentForm) createAgentForm.addEventListener('submit', handleCreateAgent);
-    if (addFoodForm) addFoodForm.addEventListener('submit', handleAddFood);
-    if (sendMessageForm) sendMessageForm.addEventListener('submit', handleSendMessage);
-    if (reservationForm) reservationForm.addEventListener('submit', handleReservation);
-    if (mobileMoneyForm) mobileMoneyForm.addEventListener('submit', handleMobileMoneyPayment);
-    if (bankForm) bankForm.addEventListener('submit', handleBankPayment);
+    // Form event listeners
+    const forms = {
+        loginForm: handleLogin,
+        registerForm: handleRegister,
+        emailVerificationForm: handleEmailVerification,
+        forgotPasswordForm: handleForgotPassword,
+        testimonialForm: handleTestimonial,
+        createAgentForm: handleCreateAgent,
+        createUserForm: handleCreateUser,
+        editUserForm: handleEditUser,
+        addFoodForm: handleAddFood,
+        sendMessageForm: handleSendMessage,
+        reservationForm: handleReservation,
+        editReservationForm: handleEditReservation,
+        mobileMoneyForm: handleMobileMoneyPayment,
+        bankForm: handleBankPayment,
+        replyToReviewForm: handleReplyToReview
+    };
+    
+    Object.keys(forms).forEach(formId => {
+        const form = document.getElementById(formId);
+        if (form) {
+            form.addEventListener('submit', forms[formId]);
+        }
+    });
     
     // Modal close on outside click
     document.querySelectorAll('.modal').forEach(modal => {
@@ -2003,39 +3799,9 @@ document.addEventListener('DOMContentLoaded', function() {
     // Load initial menu
     loadMenuForDay('lundi');
     updateCartDisplay();
+    
+    // Update notification counts
+    updateNotificationCount('adminNotificationCount', 'admin');
+    updateNotificationCount('agentNotificationCount', 'agent');
+    updateNotificationCount('userNotificationCount', 'user');
 });
-
-function loadAgentReviews() {
-    const container = document.getElementById('agentReviewsList');
-    if (!container) return;
-
-    container.innerHTML = reviews.map(review => `
-        <div class="review-item">
-            <div class="review-meta">
-                <div class="review-user">${review.userName}</div>
-                <div class="review-time">${review.timestamp}</div>
-            </div>
-            <div class="review-content">
-                <p><strong>${review.dishName}</strong></p>
-                <p>${review.comment}</p>
-                <div class="review-rating">${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)}</div>
-                <button onclick="replyToReview(${review.id})">Répondre</button>
-                <button onclick="likeReview(${review.id})">👍</button>
-            </div>
-        </div>
-    `).join('');
-}
-
-function replyToReview(reviewId) {
-    const reply = prompt('Votre réponse:');
-    if (reply) {
-        showNotification('Réponse envoyée!', 'success');
-        // Optionally store reply in review object
-    }
-}
-
-function likeReview(reviewId) {
-    showNotification('Vous avez aimé ce commentaire!', 'info');
-    // Optionally increment like count
-}
-
