@@ -17,6 +17,192 @@ let notifications = [];
 let currentReservationQuantity = 1;
 let currentEditReservationQuantity = 1;
 
+// Campay Configuration and State
+let campayInitialized = false;
+let currentPaymentReference = null;
+let pendingPayments = new Map(); // Track pending payments
+
+// Initialize Campay when DOM is loaded
+function initializeCampay() {
+    if (typeof campay !== 'undefined' && !campayInitialized) {
+        try {
+            // Default Campay configuration
+            campay.options({
+                payButtonId: "campayPayButton", 
+                description: "Paiement Cantine Universitaire",
+                amount: "0",
+                currency: "XAF",
+                externalReference: "",
+                redirectUrl: window.location.origin
+            });
+            
+            // Success callback
+            campay.onSuccess = function (data) {
+                handleCampaySuccess(data);
+            };
+            
+            // Failure callback
+            campay.onFail = function (data) {
+                handleCampayFailure(data);
+            };
+            
+            // Modal close callback
+            campay.onModalClose = function (data) {
+                handleCampayModalClose(data);
+            };
+            
+            campayInitialized = true;
+            console.log('Campay initialized successfully');
+        } catch (error) {
+            console.error('Campay initialization error:', error);
+            showNotification('Service de paiement temporairement indisponible', 'warning');
+        }
+    } else if (typeof campay === 'undefined') {
+        console.warn('Campay SDK not loaded');
+        // Fallback: still allow the app to function without Campay
+        setTimeout(() => {
+            initializeCampay(); // Retry after 2 seconds
+        }, 2000);
+    }
+}
+
+// Handle Campay payment success
+function handleCampaySuccess(data) {
+    console.log('Campay payment success:', data);
+    
+    const paymentInfo = pendingPayments.get(data.reference);
+    if (paymentInfo) {
+        // Update payment status
+        const payment = {
+            id: payments.length + 1,
+            userId: currentUser?.id || 1,
+            userName: currentUser ? `${currentUser.firstName} ${currentUser.lastName}` : 'Utilisateur',
+            amount: paymentInfo.amount,
+            method: 'Campay Mobile Money',
+            status: 'confirmed',
+            reference: data.reference,
+            date: new Date().toISOString().slice(0, 16).replace('T', ' ')
+        };
+        payments.push(payment);
+        
+        if (paymentInfo.type === 'reservation') {
+            // Complete reservation
+            completeReservationPayment(paymentInfo, data.reference);
+        } else if (paymentInfo.type === 'cart') {
+            // Complete cart payment
+            completeCartPayment(paymentInfo, data.reference);
+        }
+        
+        pendingPayments.delete(data.reference);
+        showNotification(`Paiement réussi! Référence: ${data.reference}`, 'success');
+    }
+}
+
+// Handle Campay payment failure
+function handleCampayFailure(data) {
+    console.error('Campay payment failed:', data);
+    const paymentInfo = pendingPayments.get(data.reference);
+    
+    if (paymentInfo) {
+        pendingPayments.delete(data.reference);
+    }
+    
+    showNotification(`Paiement échoué. Référence: ${data.reference}`, 'error');
+}
+
+// Handle Campay modal close
+function handleCampayModalClose(data) {
+    console.log('Campay modal closed:', data);
+    if (data.status === 'close') {
+        showNotification('Paiement annulé', 'warning');
+    }
+}
+
+// Validate Campay integration
+function validateCampayIntegration() {
+    if (typeof campay === 'undefined') {
+        console.error('Campay SDK not loaded');
+        showNotification('Erreur: Service de paiement non disponible. Veuillez recharger la page.', 'error');
+        return false;
+    }
+    
+    if (!campayInitialized) {
+        console.error('Campay not initialized');
+        showNotification('Service de paiement en cours d\'initialisation...', 'warning');
+        // Try to initialize again
+        setTimeout(() => {
+            initializeCampay();
+        }, 1000);
+        return false;
+    }
+    
+    return true;
+}
+
+// Add payment status to UI
+function updatePaymentStatus() {
+    const statusElements = document.querySelectorAll('.payment-status');
+    const status = campayInitialized ? 'Disponible' : 'Initialisation...';
+    const statusClass = campayInitialized ? 'text-success' : 'text-warning';
+    
+    statusElements.forEach(element => {
+        element.textContent = `Paiement Mobile Money: ${status}`;
+        element.className = `payment-status ${statusClass}`;
+    });
+}
+
+// Check pending payment status
+function checkPendingPaymentStatus(reference) {
+    const paymentInfo = pendingPayments.get(reference);
+    if (paymentInfo) {
+        const elapsed = Date.now() - paymentInfo.timestamp;
+        const timeout = 10 * 60 * 1000; // 10 minutes timeout
+        
+        if (elapsed > timeout) {
+            pendingPayments.delete(reference);
+            showNotification('Paiement expiré. Veuillez réessayer.', 'warning');
+            return false;
+        }
+    }
+    return true;
+}
+
+// Enhanced mobile money payment with validation
+function initiateMobileMoneyPayment(amount, description, reference, paymentType = 'cart') {
+    if (!validateCampayIntegration()) {
+        return false;
+    }
+    
+    try {
+        campay.options({
+            payButtonId: "campayPayButton",
+            description: description,
+            amount: amount.toString(),
+            currency: "XAF",
+            externalReference: reference,
+            redirectUrl: window.location.origin
+        });
+        
+        // Create or get the hidden Campay button
+        let campayButton = document.getElementById('campayPayButton');
+        if (!campayButton) {
+            campayButton = document.createElement('button');
+            campayButton.id = 'campayPayButton';
+            campayButton.style.display = 'none';
+            document.body.appendChild(campayButton);
+        }
+        
+        // Trigger payment
+        campayButton.click();
+        return true;
+        
+    } catch (error) {
+        console.error('Campay payment initiation error:', error);
+        showNotification('Erreur lors de l\'initialisation du paiement', 'error');
+        return false;
+    }
+}
+
 // Permissions
 let agentPermissions = {
     canCreateUser: true,
@@ -1548,15 +1734,128 @@ async function handleMobileMoneyPayment(event) {
     const spinner = event.target.querySelector('.fa-spinner');
     const phone = document.getElementById('mobileNumber').value;
     
+    if (!phone) {
+        showNotification('Veuillez entrer votre numéro de téléphone', 'warning');
+        return;
+    }
+    
+    // Validate phone number (basic validation for Cameroon numbers)
+    const phoneRegex = /^(6[5-9]\d{7}|2[0-9]{8})$/;
+    if (!phoneRegex.test(phone.replace(/\s+/g, ''))) {
+        showNotification('Numéro de téléphone invalide. Format: 6XXXXXXXX ou 2XXXXXXXX', 'warning');
+        return;
+    }
+    
     if (spinner) spinner.style.display = 'inline-block';
     
-    setTimeout(() => {
-        if (phone) {
-            closeMobileMoneyModal();
-            processPayment(window.currentPaymentProvider);
+    try {
+        // Generate unique reference
+        const reference = generatePaymentReference();
+        
+        // Store payment info for tracking
+        pendingPayments.set(reference, {
+            type: 'cart',
+            amount: window.currentPaymentAmount,
+            phone: phone,
+            provider: window.currentPaymentProvider,
+            timestamp: Date.now()
+        });
+        
+        currentPaymentReference = reference;
+        
+        // Close mobile money modal
+        closeMobileMoneyModal();
+        
+        // Initiate Campay payment
+        const success = initiateMobileMoneyPayment(
+            window.currentPaymentAmount,
+            `Paiement commande - Cantine Universitaire`,
+            reference,
+            'cart'
+        );
+        
+        if (success) {
+            showNotification('Initialisation du paiement mobile...', 'info');
         }
+        
+    } catch (error) {
+        console.error('Payment error:', error);
+        showNotification('Erreur lors de l\'initialisation du paiement', 'error');
+    } finally {
         if (spinner) spinner.style.display = 'none';
+    }
+}
+
+// Generate unique payment reference
+function generatePaymentReference() {
+    const timestamp = Date.now();
+    const random = Math.random().toString(36).substring(2, 8);
+    return `CU-${timestamp}-${random}`.toUpperCase();
+}
+
+// Complete cart payment after successful Campay payment
+function completeCartPayment(paymentInfo, reference) {
+    // Add orders from cart
+    cart.forEach(item => {
+        orders.push({
+            id: orders.length + 1,
+            userId: currentUser?.id || 1,
+            userName: currentUser ? `${currentUser.firstName} ${currentUser.lastName}` : 'Utilisateur',
+            dish: item.name,
+            quantity: item.quantity,
+            price: item.price * item.quantity,
+            status: 'paid',
+            paymentMethod: 'Campay Mobile Money',
+            paymentReference: reference,
+            date: new Date().toISOString().slice(0, 16).replace('T', ' ')
+        });
+    });
+    
+    if (currentUser) {
+        addNotification('all', 'Nouveau paiement', `${currentUser.firstName} ${currentUser.lastName} a effectué un paiement de ${paymentInfo.amount.toLocaleString()} FCFA`, 'success');
+    }
+    
+    // Clear cart and update displays
+    cart = [];
+    updateCartDisplay();
+    updateUserStats();
+    
+    // Show success and redirect to history
+    setTimeout(() => {
+        showUserContent('historiqueContent');
+        loadUserHistory();
     }, 1000);
+}
+
+// Complete reservation payment after successful Campay payment
+function completeReservationPayment(paymentInfo, reference) {
+    const reservation = {
+        id: reservations.length + 1,
+        userId: currentUser?.id,
+        userName: paymentInfo.customerName,
+        email: paymentInfo.customerEmail,
+        dishName: paymentInfo.dishName,
+        dishPrice: paymentInfo.dishPrice,
+        quantity: paymentInfo.quantity,
+        totalPrice: paymentInfo.amount,
+        date: paymentInfo.date,
+        time: paymentInfo.time,
+        message: paymentInfo.message || '',
+        paymentMethod: 'Campay Mobile Money',
+        paymentReference: reference,
+        status: 'confirmed',
+        eaten: false,
+        createdAt: new Date().toISOString()
+    };
+    
+    reservations.push(reservation);
+    
+    if (currentUser) {
+        addNotification('all', 'Nouvelle réservation', `${paymentInfo.customerName} a fait une réservation pour ${paymentInfo.dishName}`, 'info');
+    }
+    
+    closeReservationModal();
+    loadUserReservations();
 }
 
 // Handle bank transfer form submission
@@ -1641,18 +1940,55 @@ function showPaymentForReservation() {
     const totalAmount = window.currentReservationItem.price * currentReservationQuantity;
     window.currentPaymentAmount = totalAmount;
     
-    // Simulate payment process
-    showNotification('Redirection vers le paiement...', 'info');
+    // Get reservation details
+    const name = document.getElementById('reservationName').value;
+    const email = document.getElementById('reservationEmail').value;
+    const date = document.getElementById('reservationDate').value;
+    const time = document.getElementById('reservationTime').value;
+    const message = document.getElementById('reservationMessage').value;
     
-    setTimeout(() => {
-        // Simulate successful payment
-        showNotification('Paiement effectué avec succès!', 'success');
+    if (!name || !email || !date || !time) {
+        showNotification('Veuillez remplir tous les champs obligatoires', 'warning');
+        return;
+    }
+    
+    try {
+        // Generate unique reference
+        const reference = generatePaymentReference();
         
-        // Show screenshot upload section
-        document.getElementById('reservationPaymentSection').style.display = 'none';
-        document.getElementById('screenshotSection').style.display = 'block';
-        document.getElementById('confirmReservationBtn').style.display = 'inline-block';
-    }, 2000);
+        // Store payment info for tracking
+        pendingPayments.set(reference, {
+            type: 'reservation',
+            amount: totalAmount,
+            customerName: name,
+            customerEmail: email,
+            dishName: window.currentReservationItem.name,
+            dishPrice: window.currentReservationItem.price,
+            quantity: currentReservationQuantity,
+            date: date,
+            time: time,
+            message: message,
+            timestamp: Date.now()
+        });
+        
+        currentPaymentReference = reference;
+        
+        // Initiate Campay payment
+        const success = initiateMobileMoneyPayment(
+            totalAmount,
+            `Réservation ${window.currentReservationItem.name} - ${name}`,
+            reference,
+            'reservation'
+        );
+        
+        if (success) {
+            showNotification('Initialisation du paiement de réservation...', 'info');
+        }
+        
+    } catch (error) {
+        console.error('Reservation payment error:', error);
+        showNotification('Erreur lors de l\'initialisation du paiement', 'error');
+    }
 }
 
 async function handleReservation(event) {
@@ -1664,59 +2000,52 @@ async function handleReservation(event) {
     const date = document.getElementById('reservationDate').value;
     const time = document.getElementById('reservationTime').value;
     const message = document.getElementById('reservationMessage').value;
-    const screenshot = document.getElementById('paymentScreenshot').files[0];
     
-    if (!screenshot) {
-        showNotification('Veuillez télécharger la capture d\'écran de paiement', 'warning');
+    // Remove screenshot requirement since we're using Campay
+    if (!name || !email || !date || !time) {
+        showNotification('Veuillez remplir tous les champs obligatoires', 'warning');
         return;
     }
     
     if (spinner) spinner.style.display = 'inline-block';
     
-    setTimeout(() => {
-        if (name && email && date && time && screenshot) {
-            const reservation = {
-                id: reservations.length + 1,
-                userId: currentUser?.id,
-                userName: name,
-                email: email,
-                dishName: window.currentReservationItem.name,
-                dishPrice: window.currentReservationItem.price,
-                quantity: currentReservationQuantity,
-                totalPrice: window.currentReservationItem.price * currentReservationQuantity,
-                date: date,
-                time: time,
-                message: message,
-                screenshot: screenshot.name,
-                status: 'pending',
-                eaten: false,
-                createdAt: new Date().toISOString()
-            };
-            
-            reservations.push(reservation);
-            
-            // Add payment record
-            payments.push({
-                id: payments.length + 1,
-                userId: currentUser?.id || 1,
-                userName: name,
-                amount: reservation.totalPrice,
-                method: 'Screenshot Upload',
-                status: 'pending',
-                date: new Date().toISOString().slice(0, 16).replace('T', ' ')
-            });
-            
-            if (currentUser) {
-                addNotification('all', 'Nouvelle réservation', `${name} a fait une réservation pour ${window.currentReservationItem.name}`, 'info');
-            }
-            
-            closeReservationModal();
-            showNotification(`Réservation confirmée pour ${window.currentReservationItem.name}! En attente de confirmation.`, 'success');
-            
-            loadUserReservations();
-        }
+    try {
+        // Create reservation without payment (payment handled by Campay callback)
+        const reservation = {
+            id: reservations.length + 1,
+            userId: currentUser?.id,
+            userName: name,
+            email: email,
+            dishName: window.currentReservationItem.name,
+            dishPrice: window.currentReservationItem.price,
+            quantity: currentReservationQuantity,
+            totalPrice: window.currentReservationItem.price * currentReservationQuantity,
+            date: date,
+            time: time,
+            message: message,
+            paymentMethod: 'En attente de paiement Campay',
+            status: 'pending_payment',
+            eaten: false,
+            createdAt: new Date().toISOString()
+        };
+        
+        // Only save reservation after successful payment
+        window.pendingReservation = reservation;
+        
+        closeReservationModal();
+        showNotification('Redirection vers le paiement sécurisé...', 'info');
+        
+        // Trigger Campay payment
+        setTimeout(() => {
+            showPaymentForReservation();
+        }, 500);
+        
+    } catch (error) {
+        console.error('Reservation error:', error);
+        showNotification('Erreur lors de la création de la réservation', 'error');
+    } finally {
         if (spinner) spinner.style.display = 'none';
-    }, 1500);
+    }
 }
 
 function loadUserReservations() {
@@ -3750,6 +4079,11 @@ document.addEventListener('DOMContentLoaded', function() {
     // Initialize application
     initializeSampleData();
     initializeTheme();
+    
+    // Initialize Campay payment system
+    setTimeout(() => {
+        initializeCampay();
+    }, 1000); // Wait for Campay SDK to load
     
     // Initialize time display
     setInterval(updateTimeDisplay, 1000);

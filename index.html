@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://www.campay.net/sdk/js?app-id=_xgGxIfOcTquIb44FsMulmGxZoxRg7uovajGgqr8pdEoKrR3Z47AyTALO1S3OumlbN2YMB9GRwXl99Tn0LOfUw"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
 </head>
 <body data-theme="light">
@@ -581,27 +582,28 @@
                     <p id="reservationTotal">Total: -</p>
                 </div>
                 <div class="reservation-payment-section" id="reservationPaymentSection" style="display: none;">
-                    <h4>Paiement</h4>
-                    <p>Veuillez effectuer le paiement et télécharger la capture d'écran.</p>
-                    <button type="button" class="btn-secondary" onclick="showPaymentForReservation()">
-                        <i class="fas fa-credit-card"></i>
-                        Payer maintenant
+                    <h4>Paiement Mobile Money</h4>
+                    <p>Votre paiement sera traité de manière sécurisée via Campay (MTN Mobile Money, Orange Money).</p>
+                    <button type="button" class="btn-primary" onclick="showPaymentForReservation()">
+                        <i class="fas fa-mobile-alt"></i>
+                        Payer avec Mobile Money
                     </button>
                 </div>
                 <div class="form-group" id="screenshotSection" style="display: none;">
-                    <label>Capture d'écran de paiement</label>
-                    <input type="file" id="paymentScreenshot" class="form-control" accept="image/*">
-                    <small>Téléchargez la capture d'écran de votre paiement</small>
+                    <div class="payment-success">
+                        <i class="fas fa-check-circle text-success"></i>
+                        <p>Paiement effectué avec succès! Votre réservation est confirmée.</p>
+                    </div>
                 </div>
                 <div class="modal-actions">
                     <button type="button" class="btn-secondary" onclick="closeReservationModal()">Annuler</button>
                     <button type="button" class="btn-primary" id="payReservationBtn" onclick="payForReservation()">
-                        <i class="fas fa-credit-card"></i>
-                        Payer et Continuer
+                        <i class="fas fa-mobile-alt"></i>
+                        Payer avec Mobile Money
                     </button>
                     <button type="submit" class="btn-primary" id="confirmReservationBtn" style="display: none;">
                         <i class="fas fa-spinner fa-spin" style="display: none;"></i>
-                        Confirmer la réservation
+                        Finaliser la réservation
                     </button>
                 </div>
             </form>
