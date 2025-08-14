@@ -1,4 +1,6 @@
-
+backup_old_files
+MODULAR_ARCHITECTURE.md
+uml_class_diagram.doc
 node_modules
 dist
 build
