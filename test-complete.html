@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Integration Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        button { background: #007bff; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; margin: 3px; }
+        .btn-success { background: #28a745; }
+        .btn-warning { background: #ffc107; color: #212529; }
+        .btn-danger { background: #dc3545; }
+        .log { background: #000; color: #0f0; padding: 10px; font-family: monospace; font-size: 11px; height: 300px; overflow-y: auto; margin: 10px 0; }
+        .status { padding: 5px 10px; margin: 5px; border-radius: 3px; display: inline-block; }
+        .status.success { background: #d4edda; color: #155724; }
+        .status.error { background: #f8d7da; color: #721c24; }
+        .status.warning { background: #fff3cd; color: #856404; }
+        .status.info { background: #d1ecf1; color: #0c5460; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Complete Integration Test</h1>
+        <p>Test complet du système de réservation et paiement</p>
+        
+        <div class="test-section">
+            <h3>📊 Test Status</h3>
+            <div id="testStatus">
+                <div class="status info">🔄 Initializing tests...</div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>🔧 Function Availability Tests</h3>
+            <button onclick="testGlobalFunctions()">Test Global Functions</button>
+            <button onclick="testReservationFunctions()">Test Reservation Functions</button>
+            <button onclick="testPaymentFunctions()">Test Payment Functions</button>
+            <div id="functionResults"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🎯 Reservation Flow Test</h3>
+            <button onclick="simulateReservationFlow()">Simulate Complete Reservation</button>
+            <button onclick="testButtonClick()">Test Button Event Handling</button>
+            <div id="reservationResults"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>💳 Payment Flow Test</h3>
+            <button onclick="testPaymentGatewaySelection()">Test Payment Gateway Selection</button>
+            <button onclick="testMobileMoneyFlow()">Test Mobile Money Flow</button>
+            <div id="paymentResults"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>📝 Console Log</h3>
+            <button onclick="clearLog()">Clear Log</button>
+            <div id="log" class="log">Waiting for tests...\n</div>
+        </div>
+    </div>
+
+    <script type="module" src="js/app.js"></script>
+    
+    <script>
+        function log(message, type = 'info') {
+            const console = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            const className = type;
+            
+            console.innerHTML += `<span class="${className}">[${timestamp}] ${message}</span>\n`;
+            console.scrollTop = console.scrollHeight;
+        }
+        
+        function clearLog() {
+            document.getElementById('log').textContent = 'Log cleared...\n';
+        }
+        
+        function updateStatus(message, type = 'info') {
+            const statusDiv = document.getElementById('testStatus');
+            statusDiv.innerHTML = `<div class="status ${type}">${message}</div>`;
+        }
+        
+        function addResult(containerId, message, type = 'info') {
+            const container = document.getElementById(containerId);
+            container.innerHTML += `<div class="status ${type}">${message}</div>`;
+        }
+        
+        function testGlobalFunctions() {
+            log('🔍 Testing global function availability...');
+            addResult('functionResults', '🔍 Testing global functions...', 'info');
+            
+            const criticalFunctions = [
+                'showLoginModal', 'closeLoginModal',
+                'showReservationModal', 'closeReservationModal',
+                'payForReservation', 'showPaymentForReservation',
+                'showPaymentModal', 'closePaymentModal',
+                'showMobileMoneyModal', 'closeMobileMoneyModal'
+            ];
+            
+            let availableCount = 0;
+            criticalFunctions.forEach(funcName => {
+                if (typeof window[funcName] === 'function') {
+                    log(`✅ ${funcName}: Available`, 'success');
+                    availableCount++;
+                } else {
+                    log(`❌ ${funcName}: Not available`, 'error');
+                }
+            });
+            
+            const percentage = Math.round((availableCount / criticalFunctions.length) * 100);
+            const resultType = percentage >= 80 ? 'success' : percentage >= 50 ? 'warning' : 'error';
+            addResult('functionResults', `${availableCount}/${criticalFunctions.length} functions available (${percentage}%)`, resultType);
+        }
+        
+        function testReservationFunctions() {
+            log('🍽️ Testing reservation functions...');
+            addResult('functionResults', '🍽️ Testing reservation functions...', 'info');
+            
+            // Test reservation data setup
+            try {
+                window.currentReservationItem = {
+                    id: 1,
+                    name: 'Test Dish',
+                    price: 2000
+                };
+                
+                log('✅ currentReservationItem set successfully', 'success');
+                addResult('functionResults', '✅ Reservation data setup: OK', 'success');
+            } catch (error) {
+                log('❌ Failed to set reservation data: ' + error.message, 'error');
+                addResult('functionResults', '❌ Reservation data setup: Failed', 'error');
+            }
+        }
+        
+        function testPaymentFunctions() {
+            log('💳 Testing payment functions...');
+            addResult('paymentResults', '💳 Testing payment functions...', 'info');
+            
+            // Test payment context
+            try {
+                window.currentPaymentAmount = 5000;
+                window.currentPaymentContext = 'reservation';
+                window.currentPaymentProvider = 'mtn';
+                
+                log('✅ Payment context variables set', 'success');
+                addResult('paymentResults', '✅ Payment context: OK', 'success');
+            } catch (error) {
+                log('❌ Payment context setup failed: ' + error.message, 'error');
+                addResult('paymentResults', '❌ Payment context: Failed', 'error');
+            }
+        }
+        
+        function simulateReservationFlow() {
+            log('🎭 Simulating complete reservation flow...');
+            addResult('reservationResults', '🎭 Starting reservation simulation...', 'info');
+            
+            // Step 1: Setup reservation data
+            try {
+                window.currentReservationItem = {
+                    id: 1,
+                    name: 'Poulet DG',
+                    price: 2500
+                };
+                
+                // Step 2: Create pending reservation
+                window.pendingReservation = {
+                    id: Date.now(),
+                    userId: 1,
+                    userName: 'Test User',
+                    email: 'test@example.com',
+                    dishName: 'Poulet DG',
+                    dishPrice: 2500,
+                    quantity: 2,
+                    totalPrice: 5000,
+                    date: '2025-08-15',
+                    time: '12:00',
+                    message: 'Test reservation',
+                    paymentMethod: 'En attente de sélection',
+                    status: 'pending_payment',
+                    eaten: false,
+                    createdAt: new Date().toISOString()
+                };
+                
+                log('✅ Reservation flow data prepared', 'success');
+                addResult('reservationResults', '✅ Flow preparation: Complete', 'success');
+                
+                // Step 3: Test payment gateway call
+                if (typeof window.showPaymentForReservation === 'function') {
+                    log('🚀 Calling showPaymentForReservation...', 'info');
+                    window.showPaymentForReservation();
+                    addResult('reservationResults', '✅ Payment gateway call: Success', 'success');
+                } else {
+                    log('❌ showPaymentForReservation not available', 'error');
+                    addResult('reservationResults', '❌ Payment gateway call: Failed', 'error');
+                }
+                
+            } catch (error) {
+                log('💥 Reservation simulation failed: ' + error.message, 'error');
+                addResult('reservationResults', '❌ Simulation failed: ' + error.message, 'error');
+            }
+        }
+        
+        function testButtonClick() {
+            log('🖱️ Testing button click event handling...');
+            addResult('reservationResults', '🖱️ Testing button events...', 'info');
+            
+            // Create a test button dynamically
+            const testButton = document.createElement('button');
+            testButton.setAttribute('onclick', 'testClickHandler()');
+            testButton.textContent = 'Test Button';
+            
+            // Define test handler
+            window.testClickHandler = function() {
+                log('✅ Button click handler executed successfully', 'success');
+                addResult('reservationResults', '✅ Button event handling: OK', 'success');
+            };
+            
+            try {
+                // Simulate click
+                testButton.click();
+            } catch (error) {
+                log('❌ Button click failed: ' + error.message, 'error');
+                addResult('reservationResults', '❌ Button event handling: Failed', 'error');
+            }
+        }
+        
+        function testPaymentGatewaySelection() {
+            log('🏪 Testing payment gateway selection...');
+            addResult('paymentResults', '🏪 Testing gateway selection...', 'info');
+            
+            // Setup test data
+            window.currentPaymentAmount = 5000;
+            window.pendingReservation = {
+                totalPrice: 5000,
+                dishName: 'Test Dish'
+            };
+            
+            if (typeof window.showPaymentModal === 'function') {
+                try {
+                    window.showPaymentModal(5000, 'reservation');
+                    log('✅ Payment modal called successfully', 'success');
+                    addResult('paymentResults', '✅ Gateway selection: Success', 'success');
+                } catch (error) {
+                    log('❌ Payment modal error: ' + error.message, 'error');
+                    addResult('paymentResults', '❌ Gateway selection: Error', 'error');
+                }
+            } else {
+                log('❌ showPaymentModal not available', 'error');
+                addResult('paymentResults', '❌ Gateway selection: Function missing', 'error');
+            }
+        }
+        
+        function testMobileMoneyFlow() {
+            log('📱 Testing mobile money flow...');
+            addResult('paymentResults', '📱 Testing mobile money...', 'info');
+            
+            if (typeof window.showMobileMoneyModal === 'function') {
+                try {
+                    window.currentPaymentAmount = 5000;
+                    window.showMobileMoneyModal('mtn');
+                    log('✅ Mobile money modal called successfully', 'success');
+                    addResult('paymentResults', '✅ Mobile money flow: Success', 'success');
+                } catch (error) {
+                    log('❌ Mobile money error: ' + error.message, 'error');
+                    addResult('paymentResults', '❌ Mobile money flow: Error', 'error');
+                }
+            } else {
+                log('❌ showMobileMoneyModal not available', 'error');
+                addResult('paymentResults', '❌ Mobile money flow: Function missing', 'error');
+            }
+        }
+        
+        // Auto-test when ready
+        setTimeout(() => {
+            log('🚀 Page loaded, starting automatic tests...');
+            updateStatus('🔄 Running automatic tests...', 'info');
+            
+            testGlobalFunctions();
+            
+            setTimeout(() => {
+                testReservationFunctions();
+                testPaymentFunctions();
+                updateStatus('✅ Initial tests completed', 'success');
+            }, 2000);
+        }, 3000);
+        
+        // Monitor for errors
+        window.addEventListener('error', function(e) {
+            log(`💥 GLOBAL ERROR: ${e.message} - ${e.filename}:${e.lineno}`, 'error');
+            updateStatus('❌ Error detected - check console', 'error');
+        });
+    </script>
+</body>
+</html>

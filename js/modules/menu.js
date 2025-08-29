@@ -40,6 +40,17 @@ export const menuData = {
                 reviews: 15,
                 image: 'https://images.pexels.com/photos/216951/pexels-photo-216951.jpeg?auto=compress&cs=tinysrgb&w=400'
             }
+            ,
+            {
+                id: '99',
+                name: 'BEIGNET',
+                description: 'Beignet frit maison, léger et savoureux',
+                price: 100,
+                category: 'snack',
+                rating: 4.0,
+                reviews: 5,
+                image: 'https://images.pexels.com/photos/461198/pexels-photo-461198.jpeg?auto=compress&cs=tinysrgb&w=400'
+            }
         ],
         soir: [
             {

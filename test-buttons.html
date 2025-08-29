@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Button Test - Cantine Universitaire</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; }
+        button { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; margin: 5px; }
+        .btn-secondary { background: #6c757d; }
+        .console { background: #000; color: #0f0; padding: 10px; font-family: monospace; font-size: 12px; height: 400px; overflow-y: auto; margin: 10px 0; }
+        .error { color: #ff6b6b; }
+        .success { color: #51cf66; }
+        .warning { color: #ffd43b; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Button Test - Diagnostic des Boutons</h1>
+        <p>Test pour identifier pourquoi les boutons ne fonctionnent pas correctement</p>
+        
+        <!-- Test form with same structure as the real modal -->
+        <div style="border: 1px solid #ddd; padding: 20px; margin: 20px 0;">
+            <h3>🔍 Test des Boutons du Modal</h3>
+            
+            <!-- Hidden form elements for testing -->
+            <input type="hidden" id="reservationName" value="Test User">
+            <input type="hidden" id="reservationEmail" value="test@example.com">
+            <input type="hidden" id="reservationDate" value="2025-08-15">
+            <input type="hidden" id="reservationTime" value="12:00">
+            <input type="hidden" id="reservationMessage" value="Test">
+            
+            <form id="reservationForm">
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="testCloseReservationModal()">Annuler (Test)</button>
+                    <button type="button" class="btn-primary" id="payReservationBtn" onclick="testPayForReservation()">
+                        <i class="fas fa-mobile-alt"></i>
+                        Payer avec Mobile Money (Test)
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <h3>🧪 Tests Manuels</h3>
+        <button onclick="checkFunctionBinding()">Vérifier Liaisons des Fonctions</button>
+        <button onclick="testDirectCalls()">Test Appels Directs</button>
+        <button onclick="setupTestData()">Setup Test Data</button>
+        <button onclick="clearLog()">Vider Console</button>
+        
+        <div id="console" class="console">Prêt à tester les boutons...\n</div>
+    </div>
+
+    <script type="module" src="js/app.js"></script>
+    
+    <script>
+        function log(message, type = 'info') {
+            const console = document.getElementById('console');
+            const timestamp = new Date().toLocaleTimeString();
+            const className = type;
+            
+            console.innerHTML += `<span class="${className}">[${timestamp}] ${message}</span>\n`;
+            console.scrollTop = console.scrollHeight;
+        }
+        
+        function clearLog() {
+            document.getElementById('console').textContent = 'Console nettoyée...\n';
+        }
+        
+        function setupTestData() {
+            log('📝 Configuration des données de test...');
+            
+            window.currentReservationItem = {
+                id: 1,
+                name: 'Test Dish',
+                price: 2000
+            };
+            
+            log('✅ currentReservationItem configuré: ' + JSON.stringify(window.currentReservationItem), 'success');
+        }
+        
+        function testCloseReservationModal() {
+            log('🔴 testCloseReservationModal() appelée', 'warning');
+            
+            if (typeof window.closeReservationModal === 'function') {
+                log('✅ window.closeReservationModal existe', 'success');
+                try {
+                    window.closeReservationModal();
+                    log('✅ closeReservationModal() exécutée sans erreur', 'success');
+                } catch (error) {
+                    log('❌ Erreur dans closeReservationModal(): ' + error.message, 'error');
+                }
+            } else {
+                log('❌ window.closeReservationModal n\'existe pas', 'error');
+            }
+        }
+        
+        function testPayForReservation() {
+            log('🟢 testPayForReservation() appelée', 'warning');
+            
+            if (typeof window.payForReservation === 'function') {
+                log('✅ window.payForReservation existe', 'success');
+                setupTestData();
+                try {
+                    window.payForReservation();
+                    log('✅ payForReservation() exécutée sans erreur', 'success');
+                } catch (error) {
+                    log('❌ Erreur dans payForReservation(): ' + error.message, 'error');
+                }
+            } else {
+                log('❌ window.payForReservation n\'existe pas', 'error');
+            }
+        }
+        
+        function checkFunctionBinding() {
+            log('🔍 Vérification des liaisons de fonctions...');
+            
+            const functions = [
+                'closeReservationModal',
+                'payForReservation', 
+                'showPaymentForReservation',
+                'showReservationModal'
+            ];
+            
+            functions.forEach(funcName => {
+                if (typeof window[funcName] === 'function') {
+                    log(`✅ ${funcName}: DISPONIBLE`, 'success');
+                    
+                    // Check if function has been overridden
+                    const funcStr = window[funcName].toString();
+                    if (funcStr.includes('payFor') && funcName === 'closeReservationModal') {
+                        log(`⚠️ ${funcName} semble contenir du code de paiement!`, 'error');
+                    }
+                } else {
+                    log(`❌ ${funcName}: MANQUANTE`, 'error');
+                }
+            });
+        }
+        
+        function testDirectCalls() {
+            log('🎯 Test des appels directs...');
+            
+            // Test Campay availability
+            if (typeof campay !== 'undefined') {
+                log('✅ Campay SDK chargé', 'success');
+            } else {
+                log('❌ Campay SDK non chargé', 'error');
+            }
+            
+            // Test direct function calls
+            setupTestData();
+            
+            log('🔄 Test closeReservationModal...');
+            if (window.closeReservationModal) {
+                window.closeReservationModal();
+                log('✅ closeReservationModal terminée', 'success');
+            }
+            
+            log('🔄 Test payForReservation...');
+            if (window.payForReservation) {
+                window.payForReservation();
+                log('✅ payForReservation terminée', 'success');
+            }
+        }
+        
+        // Monitor all clicks
+        document.addEventListener('click', function(e) {
+            if (e.target.tagName === 'BUTTON') {
+                log(`🖱️ Bouton cliqué: "${e.target.textContent.trim()}" - onclick: "${e.target.onclick}"`, 'warning');
+            }
+        });
+        
+        // Monitor form submissions
+        document.addEventListener('submit', function(e) {
+            log(`📝 Form soumis: ${e.target.id}`, 'warning');
+        });
+        
+        // Monitor errors
+        window.addEventListener('error', function(e) {
+            log(`💥 ERREUR: ${e.message} - ${e.filename}:${e.lineno}`, 'error');
+        });
+        
+        // Auto-test when modules load
+        setTimeout(() => {
+            log('🚀 Modules chargés, début des tests...');
+            checkFunctionBinding();
+        }, 3000);
+    </script>
+</body>
+</html>

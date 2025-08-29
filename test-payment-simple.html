@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Payment Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; }
+        button { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; margin: 5px; }
+        .console { background: #000; color: #0f0; padding: 10px; font-family: monospace; font-size: 12px; height: 300px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Quick Payment Test</h1>
+        <p>Test rapide du bouton de paiement mobile money</p>
+        
+        <!-- Hidden form elements for testing -->
+        <input type="hidden" id="reservationName" value="Test User">
+        <input type="hidden" id="reservationEmail" value="test@example.com">
+        <input type="hidden" id="reservationDate" value="2025-08-15">
+        <input type="hidden" id="reservationTime" value="12:00">
+        <input type="hidden" id="reservationMessage" value="Test">
+        
+        <button onclick="setupAndTest()">Setup & Test Payment</button>
+        <button onclick="testDirectCall()">Test Direct Call</button>
+        <button onclick="clearLog()">Clear Log</button>
+        
+        <div id="console" class="console">Ready to test...\n</div>
+    </div>
+
+    <script type="module" src="js/app.js"></script>
+    
+    <script>
+        function log(message) {
+            const console = document.getElementById('console');
+            console.textContent += new Date().toLocaleTimeString() + ' - ' + message + '\n';
+            console.scrollTop = console.scrollHeight;
+        }
+        
+        function clearLog() {
+            document.getElementById('console').textContent = 'Console cleared...\n';
+        }
+        
+        function setupAndTest() {
+            log('🔧 Setting up test data...');
+            
+            // Setup test reservation item
+            window.currentReservationItem = {
+                id: 1,
+                name: 'Test Dish',
+                price: 2000
+            };
+            
+            log('✅ Test reservation item set: ' + JSON.stringify(window.currentReservationItem));
+            
+            // Check if functions exist
+            if (typeof window.payForReservation === 'function') {
+                log('✅ payForReservation function found');
+                
+                // Call the function
+                try {
+                    log('🚀 Calling payForReservation()...');
+                    window.payForReservation();
+                    log('✅ Function called successfully');
+                } catch (error) {
+                    log('❌ Error: ' + error.message);
+                }
+            } else {
+                log('❌ payForReservation function not found. Type: ' + typeof window.payForReservation);
+            }
+        }
+        
+        function testDirectCall() {
+            log('🎯 Testing direct function call...');
+            
+            if (window.payForReservation) {
+                window.payForReservation();
+            } else {
+                log('❌ Function not available');
+            }
+        }
+        
+        // Monitor errors
+        window.addEventListener('error', function(e) {
+            log('💥 ERROR: ' + e.message + ' at ' + e.filename + ':' + e.lineno);
+        });
+        
+        // Auto-setup after modules load
+        setTimeout(() => {
+            log('📊 Checking function availability...');
+            
+            const functions = ['payForReservation', 'showPaymentForReservation'];
+            functions.forEach(func => {
+                log(func + ': ' + (typeof window[func] === 'function' ? 'AVAILABLE' : 'MISSING'));
+            });
+        }, 3000);
+    </script>
+</body>
+</html>

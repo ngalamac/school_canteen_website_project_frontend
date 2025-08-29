@@ -24,48 +24,66 @@ import { showNotification } from './notifications.js';
 
 // Initialize Campay when DOM is loaded
 export function initializeCampay() {
-    if (typeof campay !== 'undefined' && !campayInitialized) {
-        try {
-            // Default Campay configuration
-            campay.options({
-                payButtonId: "campayPayButton", 
-                description: "Paiement Cantine Universitaire",
-                amount: "0",
-                currency: "XAF",
-                externalReference: "",
-                redirectUrl: window.location.origin
-            });
-            
-            // Success callback
+    if (typeof campay === 'undefined') {
+        console.warn('Campay SDK not loaded');
+        // Retry after 2 seconds
+        setTimeout(() => {
+            initializeCampay();
+        }, 2000);
+        return;
+    }
+
+    if (campayInitialized) {
+        return;
+    }
+
+    try {
+        // Attach callbacks but avoid overwriting options if already set by demo script
+        if (typeof campay.onSuccess !== 'function') {
             campay.onSuccess = function (data) {
                 handleCampaySuccess(data);
             };
-            
-            // Failure callback
+        } else {
+            // wrap existing handler to also call our handler
+            const existing = campay.onSuccess;
+            campay.onSuccess = function (data) {
+                try { existing(data); } catch (e) { console.warn('existing onSuccess error', e); }
+                handleCampaySuccess(data);
+            };
+        }
+
+        if (typeof campay.onFail !== 'function') {
             campay.onFail = function (data) {
                 handleCampayFailure(data);
             };
-            
-            // Modal close callback
+        } else {
+            const existing = campay.onFail;
+            campay.onFail = function (data) {
+                try { existing(data); } catch (e) { console.warn('existing onFail error', e); }
+                handleCampayFailure(data);
+            };
+        }
+
+        if (typeof campay.onModalClose !== 'function') {
             campay.onModalClose = function (data) {
                 handleCampayModalClose(data);
             };
-            
-            setCampayInitialized(true);
-            console.log('Campay initialized successfully');
-        } catch (error) {
-            console.error('Campay initialization error:', error);
-            showNotification('Service de paiement temporairement indisponible', 'warning');
+        } else {
+            const existing = campay.onModalClose;
+            campay.onModalClose = function (data) {
+                try { existing(data); } catch (e) { console.warn('existing onModalClose error', e); }
+                handleCampayModalClose(data);
+            };
         }
-    } else if (typeof campay === 'undefined') {
-        console.warn('Campay SDK not loaded');
-        // Fallback: still allow the app to function without Campay
-        setTimeout(() => {
-            initializeCampay(); // Retry after 2 seconds
-        }, 2000);
-    }
-}
 
+        setCampayInitialized(true);
+        console.log('Campay initialized and callbacks attached');
+    } catch (error) {
+        console.error('Campay initialization error:', error);
+        showNotification('Service de paiement temporairement indisponible', 'warning');
+    }
+
+}
 // Handle Campay payment success
 export function handleCampaySuccess(data) {
     console.log('Campay payment success:', data);
@@ -175,23 +193,23 @@ export function initiateMobileMoneyPayment(amount, description, reference, payme
     
     try {
         campay.options({
-            payButtonId: "campayPayButton",
+            payButtonId: "payButton",
             description: description,
             amount: amount.toString(),
             currency: "XAF",
             externalReference: reference,
             redirectUrl: window.location.origin
         });
-        
-        // Create or get the hidden Campay button
-        let campayButton = document.getElementById('campayPayButton');
+
+        // Use existing pay button if present, otherwise create a hidden trigger
+        let campayButton = document.getElementById('payButton') || document.getElementById('campayPayButton');
         if (!campayButton) {
             campayButton = document.createElement('button');
             campayButton.id = 'campayPayButton';
             campayButton.style.display = 'none';
             document.body.appendChild(campayButton);
         }
-        
+
         // Trigger payment
         campayButton.click();
         return true;

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Payment Button - Cantine Universitaire</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .status.warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        
+        button:hover {
+            background: #0056b3;
+        }
+        
+        .console-output {
+            background: #2d2d2d;
+            color: #ffffff;
+            border: 1px solid #444;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        
+        .error { color: #ff6b6b; }
+        .success { color: #51cf66; }
+        .warning { color: #ffd43b; }
+        .info { color: #74c0fc; }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧪 Test Payment Button - Cantine Universitaire</h1>
+        <p>Test spécifique pour diagnostiquer le problème avec le bouton "Payer avec Mobile Money"</p>
+        
+        <div id="functionStatus" class="status warning">⏳ En attente de test...</div>
+        
+        <h3>🔧 Tests de Fonctions</h3>
+        <button onclick="testFunctionAvailability()">Test Disponibilité des Fonctions</button>
+        <button onclick="testPayForReservation()">Test payForReservation()</button>
+        <button onclick="testShowPaymentForReservation()">Test showPaymentForReservation()</button>
+        <button onclick="setupTestData()">Setup Test Data</button>
+        <button onclick="clearConsole()">Vider Console</button>
+        
+        <div class="console-output" id="testOutput">Prêt à tester les fonctions de paiement...\n</div>
+        
+        <h3>📱 Test du bouton réel</h3>
+        <p>Test avec des données simulées:</p>
+        <button onclick="simulateReservationData()">Simuler Données Réservation</button>
+        <button onclick="callPayForReservation()">Appeler payForReservation()</button>
+    </div>
+
+    <!-- Import the app.js module to load all functions -->
+    <script type="module" src="js/app.js"></script>
+    
+    <script>
+        function logOutput(message, type = 'info') {
+            const output = document.getElementById('testOutput');
+            const timestamp = new Date().toLocaleTimeString();
+            const className = type;
+            
+            output.innerHTML += `<span class="${className}">[${timestamp}] ${message}</span>\n`;
+            output.scrollTop = output.scrollHeight;
+        }
+        
+        function updateStatus(type, message) {
+            const element = document.getElementById('functionStatus');
+            element.className = `status ${type}`;
+            element.textContent = message;
+        }
+        
+        function clearConsole() {
+            document.getElementById('testOutput').textContent = 'Console nettoyée...\n';
+        }
+        
+        function testFunctionAvailability() {
+            logOutput('🔍 Test de disponibilité des fonctions...', 'info');
+            
+            const functions = [
+                'payForReservation',
+                'showPaymentForReservation',
+                'showReservationModal',
+                'closeReservationModal'
+            ];
+            
+            let availableCount = 0;
+            
+            functions.forEach(funcName => {
+                if (typeof window[funcName] === 'function') {
+                    logOutput(`✅ ${funcName}: DISPONIBLE`, 'success');
+                    availableCount++;
+                } else {
+                    logOutput(`❌ ${funcName}: MANQUANTE (type: ${typeof window[funcName]})`, 'error');
+                }
+            });
+            
+            if (availableCount === functions.length) {
+                updateStatus('success', '✅ Toutes les fonctions disponibles');
+            } else {
+                updateStatus('error', `❌ ${availableCount}/${functions.length} fonctions disponibles`);
+            }
+        }
+        
+        function setupTestData() {
+            logOutput('📝 Configuration des données de test...', 'info');
+            
+            // Create test DOM elements if they don't exist
+            const testElements = [
+                { id: 'reservationName', value: 'Test User' },
+                { id: 'reservationEmail', value: 'test@example.com' },
+                { id: 'reservationDate', value: '2025-08-15' },
+                { id: 'reservationTime', value: '12:00' },
+                { id: 'reservationMessage', value: 'Test message' }
+            ];
+            
+            testElements.forEach(elem => {
+                let element = document.getElementById(elem.id);
+                if (!element) {
+                    element = document.createElement('input');
+                    element.id = elem.id;
+                    element.style.display = 'none';
+                    document.body.appendChild(element);
+                    logOutput(`🔧 Créé élément ${elem.id}`, 'info');
+                }
+                element.value = elem.value;
+            });
+            
+            // Set up test reservation item
+            window.currentReservationItem = {
+                id: 1,
+                name: 'Test Dish',
+                price: 2000
+            };
+            
+            logOutput('✅ Données de test configurées', 'success');
+            logOutput(`📊 currentReservationItem: ${JSON.stringify(window.currentReservationItem)}`, 'info');
+        }
+        
+        function simulateReservationData() {
+            setupTestData();
+            logOutput('🎭 Simulation des données de réservation...', 'info');
+            
+            // Check if the reservation quantity is available
+            if (typeof window.currentReservationQuantity !== 'undefined') {
+                logOutput(`📊 currentReservationQuantity: ${window.currentReservationQuantity}`, 'info');
+            } else {
+                logOutput('⚠️ currentReservationQuantity non définie', 'warning');
+            }
+        }
+        
+        async function testPayForReservation() {
+            logOutput('🧪 Test de payForReservation()...', 'info');
+            
+            if (typeof window.payForReservation !== 'function') {
+                logOutput('❌ payForReservation() non disponible', 'error');
+                return;
+            }
+            
+            setupTestData();
+            
+            try {
+                logOutput('🚀 Appel de payForReservation()...', 'info');
+                window.payForReservation();
+                logOutput('✅ payForReservation() appelée sans erreur', 'success');
+            } catch (error) {
+                logOutput(`❌ Erreur lors de l'appel: ${error.message}`, 'error');
+                logOutput(`Stack: ${error.stack}`, 'error');
+            }
+        }
+        
+        async function testShowPaymentForReservation() {
+            logOutput('🧪 Test de showPaymentForReservation()...', 'info');
+            
+            if (typeof window.showPaymentForReservation !== 'function') {
+                logOutput('❌ showPaymentForReservation() non disponible', 'error');
+                return;
+            }
+            
+            setupTestData();
+            
+            try {
+                logOutput('🚀 Appel de showPaymentForReservation()...', 'info');
+                window.showPaymentForReservation();
+                logOutput('✅ showPaymentForReservation() appelée sans erreur', 'success');
+            } catch (error) {
+                logOutput(`❌ Erreur lors de l'appel: ${error.message}`, 'error');
+                logOutput(`Stack: ${error.stack}`, 'error');
+            }
+        }
+        
+        function callPayForReservation() {
+            logOutput('🎯 Test d\\'appel direct de payForReservation()...', 'info');
+            
+            if (typeof window.payForReservation === 'function') {
+                try {
+                    window.payForReservation();
+                    logOutput('✅ Fonction appelée avec succès', 'success');
+                } catch (error) {
+                    logOutput(`❌ Erreur: ${error.message}`, 'error');
+                }
+            } else {
+                logOutput('❌ Fonction non disponible', 'error');
+            }
+        }
+        
+        // Capture errors
+        window.addEventListener('error', function(e) {
+            logOutput(`💥 ERREUR JAVASCRIPT: ${e.message}`, 'error');
+            logOutput(`📍 Fichier: ${e.filename}:${e.lineno}:${e.colno}`, 'error');
+        });
+        
+        // Auto-test when page loads
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                testFunctionAvailability();
+            }, 2000); // Wait for modules to load
+        });
+    </script>
+</body>
+</html>

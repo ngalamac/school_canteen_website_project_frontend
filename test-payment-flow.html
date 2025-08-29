@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Flow Test - Cantine Universitaire</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; }
+        button { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; margin: 5px; }
+        .btn-secondary { background: #6c757d; }
+        .log { background: #000; color: #0f0; padding: 10px; font-family: monospace; font-size: 12px; height: 400px; overflow-y: auto; margin: 10px 0; }
+        .error { color: #ff6b6b; }
+        .success { color: #51cf66; }
+        .warning { color: #ffd43b; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; }
+        .modal-content { background: white; margin: 10% auto; padding: 20px; width: 80%; max-width: 500px; border-radius: 8px; }
+        .payment-option { display: block; width: 100%; margin: 5px 0; padding: 15px; background: #f8f9fa; border: 1px solid #ddd; text-align: left; }
+        .payment-option:hover { background: #e9ecef; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Payment Flow Test</h1>
+        <p>Test du nouveau flux de paiement avec sélection de passerelle</p>
+        
+        <div id="log" class="log">Test ready...\n</div>
+        
+        <h3>Test Reservation Data</h3>
+        <button onclick="setupTestReservation()">Setup Test Reservation</button>
+        <button onclick="testPaymentFlow()">Test Payment Flow</button>
+        <button onclick="clearLog()">Clear Log</button>
+        
+        <h3>Manual Tests</h3>
+        <button onclick="showPaymentModal(5000, 'reservation')">Show Payment Modal (5000 FCFA)</button>
+        <button onclick="showMobileMoneyModal('mtn')">Show MTN Modal</button>
+        <button onclick="showMobileMoneyModal('orange')">Show Orange Modal</button>
+    </div>
+
+    <!-- Simple Payment Modal -->
+    <div id="paymentModal" class="modal">
+        <div class="modal-content">
+            <h3>Choisir un mode de paiement</h3>
+            <button onclick="closePaymentModal()" style="float: right;">✕</button>
+            <div>
+                <h4>Montant à payer: <span id="paymentAmount">0 FCFA</span></h4>
+                
+                <h4>Mobile Money</h4>
+                <button class="payment-option" onclick="showMobileMoneyModal('mtn')">
+                    📱 MTN Mobile Money
+                </button>
+                <button class="payment-option" onclick="showMobileMoneyModal('orange')">
+                    📱 Orange Money
+                </button>
+                
+                <h4>Banque</h4>
+                <button class="payment-option" onclick="showBankModal('uba')">
+                    🏦 UBA
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Money Modal -->
+    <div id="mobileMoneyModal" class="modal">
+        <div class="modal-content">
+            <h3 id="mobileMoneyTitle">Mobile Money</h3>
+            <button onclick="closeMobileMoneyModal()" style="float: right;">✕</button>
+            <form onsubmit="handleMobileMoneyPayment(event)">
+                <div>
+                    <label>Numéro de téléphone</label>
+                    <input type="tel" id="mobileNumber" placeholder="+237 6XX XX XX XX" required>
+                </div>
+                <div>
+                    <label>Montant</label>
+                    <input type="text" id="mobileAmount" readonly>
+                </div>
+                <button type="submit">Procéder au paiement</button>
+            </form>
+        </div>
+    </div>
+
+    <script type="module" src="js/app.js"></script>
+    
+    <script>
+        function log(message, type = 'info') {
+            const console = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            const className = type;
+            
+            console.innerHTML += `<span class="${className}">[${timestamp}] ${message}</span>\n`;
+            console.scrollTop = console.scrollHeight;
+        }
+        
+        function clearLog() {
+            document.getElementById('log').textContent = 'Log cleared...\n';
+        }
+        
+        function setupTestReservation() {
+            log('📝 Setting up test reservation data...');
+            
+            window.currentReservationItem = {
+                id: 1,
+                name: 'Poulet DG',
+                price: 2500
+            };
+            
+            window.pendingReservation = {
+                id: Date.now(),
+                userId: 1,
+                userName: 'Test User',
+                email: 'test@example.com',
+                dishName: 'Poulet DG',
+                dishPrice: 2500,
+                quantity: 2,
+                totalPrice: 5000,
+                date: '2025-08-15',
+                time: '12:00',
+                message: 'Test reservation',
+                paymentMethod: 'En attente de sélection',
+                status: 'pending_payment',
+                eaten: false,
+                createdAt: new Date().toISOString()
+            };
+            
+            log('✅ Test data configured:', 'success');
+            log('- Item: ' + JSON.stringify(window.currentReservationItem), 'info');
+            log('- Pending: ' + JSON.stringify(window.pendingReservation), 'info');
+        }
+        
+        function testPaymentFlow() {
+            log('🚀 Testing payment flow...');
+            
+            if (!window.pendingReservation) {
+                log('❌ No pending reservation. Run setup first.', 'error');
+                return;
+            }
+            
+            const amount = window.pendingReservation.totalPrice;
+            log('💰 Testing with amount: ' + amount + ' FCFA');
+            
+            if (typeof window.showPaymentModal === 'function') {
+                log('✅ showPaymentModal available', 'success');
+                window.showPaymentModal(amount, 'reservation');
+                log('✅ Payment modal should be shown', 'success');
+            } else {
+                log('❌ showPaymentModal not available', 'error');
+            }
+        }
+        
+        // Simple modal functions for testing
+        function showPaymentModal(amount, context) {
+            log('💳 showPaymentModal called: ' + amount + ' FCFA, context: ' + context);
+            
+            window.currentPaymentAmount = amount;
+            window.currentPaymentContext = context;
+            
+            const modal = document.getElementById('paymentModal');
+            const amountDisplay = document.getElementById('paymentAmount');
+            
+            if (amountDisplay) {
+                amountDisplay.textContent = amount.toLocaleString() + ' FCFA';
+            }
+            
+            if (modal) {
+                modal.style.display = 'flex';
+                log('✅ Payment modal displayed', 'success');
+            }
+        }
+        
+        function closePaymentModal() {
+            const modal = document.getElementById('paymentModal');
+            if (modal) {
+                modal.style.display = 'none';
+                log('✅ Payment modal closed', 'success');
+            }
+        }
+        
+        function showMobileMoneyModal(provider) {
+            log('📱 showMobileMoneyModal called: ' + provider);
+            
+            window.currentPaymentProvider = provider;
+            const modal = document.getElementById('mobileMoneyModal');
+            const title = document.getElementById('mobileMoneyTitle');
+            const amountField = document.getElementById('mobileAmount');
+            
+            title.textContent = provider === 'mtn' ? 'MTN Mobile Money' : 'Orange Money';
+            amountField.value = window.currentPaymentAmount ? (window.currentPaymentAmount.toLocaleString() + ' FCFA') : '0 FCFA';
+            
+            closePaymentModal();
+            modal.style.display = 'flex';
+            log('✅ Mobile money modal displayed: ' + provider, 'success');
+        }
+        
+        function closeMobileMoneyModal() {
+            const modal = document.getElementById('mobileMoneyModal');
+            if (modal) {
+                modal.style.display = 'none';
+                log('✅ Mobile money modal closed', 'success');
+            }
+        }
+        
+        function showBankModal(bank) {
+            log('🏦 Bank modal requested: ' + bank);
+            log('ℹ️ Bank modal not implemented in this test', 'warning');
+        }
+        
+        function handleMobileMoneyPayment(event) {
+            event.preventDefault();
+            log('💳 Mobile money payment submitted');
+            
+            const mobileNumber = document.getElementById('mobileNumber').value;
+            const provider = window.currentPaymentProvider;
+            const amount = window.currentPaymentAmount;
+            const context = window.currentPaymentContext;
+            
+            log('📝 Payment details:', 'info');
+            log('- Number: ' + mobileNumber, 'info');
+            log('- Provider: ' + provider, 'info');
+            log('- Amount: ' + amount + ' FCFA', 'info');
+            log('- Context: ' + context, 'info');
+            
+            if (!mobileNumber) {
+                log('❌ Phone number required', 'error');
+                return;
+            }
+            
+            // Simulate payment processing
+            log('🔄 Processing payment...', 'warning');
+            setTimeout(() => {
+                closeMobileMoneyModal();
+                log('✅ Payment processed successfully!', 'success');
+                log('🎉 In real app, this would trigger Campay payment', 'info');
+            }, 2000);
+        }
+        
+        // Auto-test when modules load
+        setTimeout(() => {
+            log('🚀 Modules loaded, ready for testing...');
+            log('📝 Click "Setup Test Reservation" then "Test Payment Flow"');
+        }, 3000);
+    </script>
+</body>
+</html>

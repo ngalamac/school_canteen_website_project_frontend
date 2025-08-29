@@ -8,7 +8,34 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://www.campay.net/sdk/js?app-id=_xgGxIfOcTquIb44FsMulmGxZoxRg7uovajGgqr8pdEoKrR3Z47AyTALO1S3OumlbN2YMB9GRwXl99Tn0LOfUw"></script>
+    <script src="https://demo.campay.net/sdk/js?app-id=sNrllLb5g1RTLlXiubagan_35MviiLFUovGXKwReCeL4XsZOey8UhXgCPpvdgcC30tx4X-sJXcrdcGs_RA_WXw"></script>
+    <script>
+        // Demo Campay initialization provided by user
+        if (typeof campay !== 'undefined') {
+            campay.options({
+                payButtonId: "payButton",
+                description: "",
+                amount: "",
+                currency: "XAF",
+                externalReference: "",
+                redirectUrl: ""
+            });
+
+            campay.onSuccess = function (data) {
+                alert('Status: ' + data.status + '\n reference: ' + data.reference);
+            };
+
+            campay.onFail = function (data) {
+                alert('Status: ' + data.status + '\n reference: ' + data.reference);
+            };
+
+            campay.onModalClose = function (data) {
+                alert('Modal: ' + data.status);
+            };
+        } else {
+            console.warn('Campay demo SDK not loaded');
+        }
+    </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
 </head>
 <body data-theme="light">
@@ -138,6 +165,14 @@
                             <h3>Poulet Braisé</h3>
                             <p>Poulet braisé avec sauce tomate et épices africaines</p>
                             <span class="price">1,200 FCFA</span>
+                        </div>
+                    </div>
+                    <div class="menu-preview-card animate__animated animate__zoomIn animate__delay-4s">
+                        <img src="https://images.pexels.com/photos/461198/pexels-photo-461198.jpeg?auto=compress&cs=tinysrgb&w=400" alt="Beignet">
+                        <div class="menu-preview-content">
+                            <h3>Beignet</h3>
+                            <p>Beignet frit maison, léger et savoureux</p>
+                            <span class="price">100 FCFA</span>
                         </div>
                     </div>
                 </div>
@@ -499,6 +534,8 @@
                     <i class="fas fa-spinner fa-spin" style="display: none;"></i>
                     Procéder au paiement
                 </button>
+                <!-- Hidden pay button for demo Campay SDK to bind to -->
+                <button id="payButton" style="display:none;">Payer</button>
             </form>
         </div>
     </div>
