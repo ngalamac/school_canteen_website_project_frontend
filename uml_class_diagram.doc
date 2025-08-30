@@ -1,0 +1,332 @@
+# UML Class Diagram - University Canteen
+
+```mermaid
+classDiagram
+    class User {
+        -int id
+        -string firstName
+        -string lastName
+        -string email
+        -string password
+        -string status
+        -boolean verified
+        -string verificationCode
+        -datetime createdAt
+        +create() boolean
+        +read() array
+        +update() boolean
+        +delete() boolean
+        +emailExists() boolean
+        +verify() boolean
+        +getByVerificationCode() boolean
+    }
+
+    class Agent {
+        -int id
+        -string firstName
+        -string lastName
+        -string email
+        -string password
+        -string code
+        -string status
+        -datetime createdAt
+        +create() boolean
+        +read() array
+        +update() boolean
+        +delete() boolean
+        +emailExists() boolean
+    }
+
+    class Order {
+        -int id
+        -int userId
+        -string userName
+        -string dish
+        -int quantity
+        -decimal price
+        -string status
+        -string paymentMethod
+        -datetime createdAt
+        +create() boolean
+        +read() array
+        +readByUser() array
+        +updateStatus() boolean
+        +delete() boolean
+    }
+
+    class Reservation {
+        -int id
+        -int userId
+        -string userName
+        -string email
+        -string dishName
+        -decimal dishPrice
+        -int quantity
+        -decimal totalPrice
+        -date date
+        -time time
+        -string message
+        -string screenshot
+        -string status
+        -boolean eaten
+        -datetime createdAt
+        +create() boolean
+        +read() array
+        +readByUser() array
+        +update() boolean
+        +updateStatus() boolean
+        +toggleEaten() boolean
+    }
+
+    class Review {
+        -int id
+        -int userId
+        -string userName
+        -string dishName
+        -int rating
+        -string comment
+        -string reply
+        -datetime createdAt
+        +create() boolean
+        +read() array
+        +updateReply() boolean
+        +delete() boolean
+    }
+
+    class Testimonial {
+        -int id
+        -string name
+        -string email
+        -int rating
+        -string message
+        -string status
+        -datetime createdAt
+        +create() boolean
+        +read() array
+        +readApproved() array
+        +updateStatus() boolean
+        +delete() boolean
+    }
+
+    class Payment {
+        -int id
+        -int userId
+        -string userName
+        -decimal amount
+        -string method
+        -string status
+        -string transactionId
+        -datetime createdAt
+        +create() boolean
+        +read() array
+        +updateStatus() boolean
+    }
+
+    class Notification {
+        -int id
+        -string userId
+        -string title
+        -string message
+        -string type
+        -boolean readStatus
+        -datetime createdAt
+        +create() boolean
+        +readByUser() array
+        +markAsRead() boolean
+    }
+
+    class Database {
+        -string host
+        -string dbName
+        -string username
+        -string password
+        -PDO conn
+        +getConnection() PDO
+    }
+
+    class EmailService {
+        +sendVerificationEmail(email, name, code) boolean
+        +sendPasswordReset(email, name, password) boolean
+        +sendReservationConfirmation(email, name, reservation) boolean
+        +sendReviewReply(email, name, dishName, reply) boolean
+    }
+
+    class AuthController {
+        +register(data) response
+        +login(data) response
+        +verify(code) response
+        +forgotPassword(email) response
+    }
+
+    class UserController {
+        +create(data) response
+        +read() response
+        +update(data) response
+        +delete(id) response
+    }
+
+    class ReservationController {
+        +create(data) response
+        +read(filters) response
+        +update(data) response
+        +updateStatus(id, status) response
+        +toggleEaten(id) response
+    }
+
+    class ReviewController {
+        +create(data) response
+        +read() response
+        +reply(id, reply, type) response
+    }
+
+    class TestimonialController {
+        +create(data) response
+        +read(approved) response
+        +updateStatus(id, status) response
+    }
+
+    %% Relationships
+    User ||--o{ Order : "places"
+    User ||--o{ Reservation : "makes"
+    User ||--o{ Review : "writes"
+    User ||--o{ Payment : "makes"
+    User ||--o{ Notification : "receives"
+
+    Agent ||--o{ Order : "manages"
+    Agent ||--o{ Reservation : "confirms"
+    Agent ||--o{ Review : "replies to"
+
+    Database ||--|| User : "stores"
+    Database ||--|| Agent : "stores"
+    Database ||--|| Order : "stores"
+    Database ||--|| Reservation : "stores"
+    Database ||--|| Review : "stores"
+    Database ||--|| Testimonial : "stores"
+    Database ||--|| Payment : "stores"
+    Database ||--|| Notification : "stores"
+
+    EmailService ..> User : "sends emails to"
+    EmailService ..> Reservation : "confirms"
+    EmailService ..> Review : "replies to"
+
+    AuthController ..> User : "authenticates"
+    AuthController ..> Agent : "authenticates"
+    AuthController ..> EmailService : "uses"
+
+    UserController ..> User : "manages"
+    ReservationController ..> Reservation : "manages"
+    ReservationController ..> Payment : "creates"
+    ReservationController ..> Notification : "creates"
+    ReservationController ..> EmailService : "uses"
+
+    ReviewController ..> Review : "manages"
+    ReviewController ..> EmailService : "uses"
+
+    TestimonialController ..> Testimonial : "manages"
+    TestimonialController ..> Notification : "creates"
+```
+
+## Description des Classes
+
+### Classes Modèles (Models)
+
+#### User
+Représente les utilisateurs du système (étudiants, professeurs, personnel).
+- Gère l'inscription, la connexion et la vérification par email
+- Stocke les informations personnelles et le statut de vérification
+
+#### Agent
+Représente les agents du système avec des permissions spécifiques.
+- Gère les opérations administratives selon les permissions accordées
+- Possède un code unique d'identification
+
+#### Order
+Représente les commandes passées par les utilisateurs.
+- Suit le cycle de vie d'une commande (pending → confirmed → paid → completed)
+- Lie les utilisateurs aux plats commandés
+
+#### Reservation
+Représente les réservations de plats avec paiement préalable.
+- Inclut la gestion des créneaux horaires et des quantités
+- Suit le statut de consommation (eaten/not eaten)
+
+#### Review
+Représente les avis laissés par les utilisateurs sur les plats.
+- Système de notation de 1 à 5 étoiles
+- Permet les réponses des agents/administrateurs
+
+#### Testimonial
+Représente les témoignages publics sur le service.
+- Système d'approbation avant publication
+- Affiché sur la page d'accueil après validation
+
+#### Payment
+Représente les paiements effectués dans le système.
+- Supporte multiples méthodes de paiement
+- Suit le statut des transactions
+
+#### Notification
+Système de notifications en temps réel.
+- Notifications ciblées (utilisateur spécifique, tous, admin, agent)
+- Gestion du statut de lecture
+
+### Classes Utilitaires
+
+#### Database
+Classe singleton pour la gestion de la connexion à la base de données.
+- Configuration centralisée
+- Gestion des erreurs de connexion
+
+#### EmailService
+Service d'envoi d'emails pour diverses notifications.
+- Emails de vérification, confirmation, réponses aux avis
+- Templates HTML personnalisés
+
+### Classes Contrôleurs (Controllers)
+
+#### AuthController
+Gère l'authentification et l'autorisation.
+- Inscription avec vérification email
+- Connexion multi-rôles (user/agent/admin)
+- Réinitialisation de mot de passe
+
+#### UserController
+CRUD complet pour la gestion des utilisateurs.
+- Création par admin/agent selon permissions
+- Mise à jour des informations
+- Suppression avec vérifications
+
+#### ReservationController
+Gestion complète des réservations.
+- Création avec paiement obligatoire
+- Confirmation par agent
+- Suivi de la consommation
+
+#### ReviewController
+Gestion des avis et réponses.
+- Création d'avis par utilisateurs
+- Réponses par email ou dans le système
+- Modération si nécessaire
+
+#### TestimonialController
+Gestion des témoignages publics.
+- Soumission par visiteurs
+- Système d'approbation
+- Publication sur la page d'accueil
+
+## Relations Principales
+
+1. **User → Orders** : Un utilisateur peut passer plusieurs commandes
+2. **User → Reservations** : Un utilisateur peut faire plusieurs réservations
+3. **User → Reviews** : Un utilisateur peut laisser plusieurs avis
+4. **Agent → Management** : Un agent peut gérer plusieurs entités selon ses permissions
+5. **Reservation → Payment** : Chaque réservation génère un paiement
+6. **Actions → Notifications** : Chaque action importante génère des notifications
+
+## Patterns Utilisés
+
+1. **MVC (Model-View-Controller)** : Séparation claire des responsabilités
+2. **Singleton** : Pour la classe Database
+3. **Factory** : Pour la création des réponses API
+4. **Observer** : Pour le système de notifications
+5. **Strategy** : Pour les différentes méthodes de paiement

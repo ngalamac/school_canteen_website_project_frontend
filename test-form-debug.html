@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Button Debug Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; }
+        button { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; margin: 5px; }
+        .btn-secondary { background: #6c757d; }
+        .log { background: #000; color: #0f0; padding: 10px; font-family: monospace; font-size: 12px; height: 300px; overflow-y: auto; margin: 10px 0; }
+        form { border: 2px solid #ddd; padding: 15px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Button Debug Test</h1>
+        
+        <div id="log" class="log">Test ready...\n</div>
+        
+        <h3>Test 1: Form with Button Handlers</h3>
+        <form id="testForm" onsubmit="logMessage('🚨 FORM SUBMITTED!'); return false;">
+            <p>This form should NOT submit when clicking the buttons</p>
+            
+            <button type="button" onclick="event.preventDefault(); event.stopPropagation(); logMessage('✅ Annuler clicked - should only close modal');">
+                Annuler (Fixed)
+            </button>
+            
+            <button type="button" onclick="event.preventDefault(); event.stopPropagation(); logMessage('✅ Payment clicked - should only handle payment');">
+                Payer avec Mobile Money (Fixed)
+            </button>
+            
+            <button type="submit">Submit Form (Should trigger warning)</button>
+        </form>
+        
+        <h3>Test 2: Original Button Handlers (Broken)</h3>
+        <form id="testForm2" onsubmit="logMessage('🚨 FORM 2 SUBMITTED!'); return false;">
+            <button type="button" onclick="logMessage('⚠️ Original Annuler clicked');">
+                Annuler (Original)
+            </button>
+            
+            <button type="button" onclick="logMessage('⚠️ Original Payment clicked');">
+                Payer avec Mobile Money (Original)
+            </button>
+        </form>
+        
+        <button onclick="clearLog()">Clear Log</button>
+    </div>
+    
+    <script>
+        function logMessage(message) {
+            const log = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            log.textContent += `[${timestamp}] ${message}\n`;
+            log.scrollTop = log.scrollHeight;
+        }
+        
+        function clearLog() {
+            document.getElementById('log').textContent = 'Log cleared...\n';
+        }
+        
+        // Monitor all form submissions
+        document.addEventListener('submit', function(e) {
+            logMessage(`🔥 FORM SUBMIT DETECTED on: ${e.target.id}`);
+        });
+        
+        // Monitor all clicks
+        document.addEventListener('click', function(e) {
+            if (e.target.tagName === 'BUTTON') {
+                logMessage(`🖱️ Button clicked: "${e.target.textContent.trim()}"`);
+            }
+        });
+        
+        logMessage('🚀 Debug page loaded - click buttons to test');
+    </script>
+</body>
+</html>
